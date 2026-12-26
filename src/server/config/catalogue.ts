@@ -10,7 +10,6 @@ export const CATALOGUE: CatalogueApp[] = [
     tagline: 'When the water comes and goes',
     about: 'High and low water for every pier in the city, a week ahead.',
     maker: 'Sandbar Software',
-    isNew: true,
     badge: 1
   },
   {
@@ -21,7 +20,6 @@ export const CATALOGUE: CatalogueApp[] = [
     tagline: 'Lap times of the whole city',
     about: 'Compare your best laps with friends and see who holds the record this week.',
     maker: 'Sandbar Software',
-    isNew: false,
     badge: 0
   },
   {
@@ -32,7 +30,6 @@ export const CATALOGUE: CatalogueApp[] = [
     tagline: 'Who has a key to your place',
     about: 'Lend a key for a day and take it back without changing the lock.',
     maker: 'Two Palms Studio',
-    isNew: false,
     badge: 0
   }
 ];
