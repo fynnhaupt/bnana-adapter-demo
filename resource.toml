@@ -1,0 +1,11 @@
+# Further information about this file are on https://americasm.tech/docs#manifest
+
+[resource]
+api_version = 2
+name = "bnana-phone-adapter-demo"
+version = "0.0.0"
+author = "Fynn Haupt <fynn.haupt2@gmail.com>"
+dependencies = ["bnana-phone-data"]
+
+[scripts]
+server = ["dist/server.lua"]
