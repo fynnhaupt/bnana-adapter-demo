@@ -1,4 +1,4 @@
-// Says at each start what this resource is, so that nobody runs the demo with players by mistake.
+// Says at each start what this resource is, so that nobody runs it by mistake.
 
 export function startNotice(this: void): void {
   const name = GetCurrentResourceName();

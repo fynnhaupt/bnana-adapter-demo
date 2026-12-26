@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { RESOURCE_NAME, startServer } from './game.ts';
 
-test('says at the start that it is a demo and provides nothing yet', async () => {
+test('says at the start what it is', async () => {
   const server = await startServer();
 
   expect(server.printed).toEqual([
