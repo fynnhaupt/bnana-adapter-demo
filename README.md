@@ -136,7 +136,7 @@ In `resource.toml`, add the resource of your framework to `dependencies`, so tha
 
 Keep `bnana-phone-data` in `dependencies`. If your server runs a copy of it under another name, use that name there, in `src/server/types/exports.d.ts` and in `src/server/lib/data.ts`. `resource.toml` also asks for `entity_spawn`, which is only for vehicles.
 
-If the template came with a `CHANGELOG.md`, delete it, so your changelog starts with your first release. `LICENSE` is the one of the template: keep its notice if you pass your adapter on.
+Delete the `.md` files in `.changeset/`, except its `README.md`: they describe changes of the template under its name, and with an unknown name in them no release works. If the template came with a `CHANGELOG.md`, delete it, so your changelog starts with your first release. `LICENSE` is the one of the template: keep its notice if you pass your adapter on.
 
 For releases, let GitHub Actions open pull requests: in your repository, go to **Settings → Actions → General** and turn on **Allow GitHub Actions to create and approve pull requests**.
 
