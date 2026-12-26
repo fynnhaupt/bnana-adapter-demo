@@ -87,7 +87,9 @@ These files still name the demo. Change them for your adapter:
 | `src/server/notice/index.ts` and `tests/lua/notice.test.ts` | The text that is printed at the start, which says that this is a demo                                |
 | `README.md` and `AGENTS.md`                                 | Describe your adapter instead of the demo                                                            |
 
-`dependencies` in `resource.toml` stays `bnana-phone-data`, unless your server runs a copy of it under another name. Then change that name in `src/server/types/exports.d.ts` too. Add the resource of your framework there.
+In `resource.toml`, add the resource of your framework to `dependencies`, so that it starts before your adapter. To have calls of its exports type-checked, declare them in `src/server/types/exports.d.ts`.
+
+Keep `bnana-phone-data` in `dependencies`. If your server runs a copy of it under another name, use that name there and in `src/server/types/exports.d.ts`.
 
 If the template came with a `CHANGELOG.md`, delete it, so your changelog starts with your first release. `LICENSE` is the one of the template: keep its notice if you pass your adapter on.
 
