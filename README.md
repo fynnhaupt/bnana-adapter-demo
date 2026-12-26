@@ -115,7 +115,7 @@ Go one domain at a time, and start the server in between. What you don't touch k
 4. **`vehicles`**: replace `owned.ts` with the vehicles of your framework, and what puts one into the world in `bring.ts`. It must take the fee and bring the vehicle, or do neither. Tell the phone about changes with `vehicleChanged`, `vehicleGone` and `drivingChanged`.
 5. **`world`**: put your places into `places.ts`. The clock and the weather follow the server by themselves. If a resource of yours plans the weather, send its plan as the forecast.
 6. **`config`**: your services, sites and defaults. Call `setDuty` when somebody goes on or off duty.
-7. **Take out the rest**: the notice, the `demo_` commands and `src/server/mail/`. For a domain that your server doesn't have, delete its folder and its line in `main.ts`.
+7. **Take out the rest**: the notice, the `demo_` commands and `src/server/mail/`. For a domain that your server doesn't have, delete its folder and its line in `main.ts`. The fee in `vehicles/bring.ts` comes from `bank`, and the garage in `owned.ts` from `world`.
 
 `src/server/lib/` is made to stay: `data.ts` registers again when `bnana-phone-data` restarts, and sends news to the phones. An adapter in Lua doesn't need it, as `bnana-phone-data` has a file for that, `kit/server.lua`.
 
