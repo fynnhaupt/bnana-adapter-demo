@@ -189,8 +189,8 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0(@typescript-to-lua/language-extensions@1.19.0)
       '@bnana-phone/contracts':
-        specifier: ^0.0.0
-        version: 0.0.0
+        specifier: github:fynnhaupt/bnana-phone-sdk#33fa864764c78c107971c25a6698d0a04089fad3&path:packages/contracts
+        version: https://codeload.github.com/fynnhaupt/bnana-phone-sdk/tar.gz/33fa864764c78c107971c25a6698d0a04089fad3#path:packages/contracts
       '@changesets/changelog-github':
         specifier: ^2.0.1
         version: 2.0.1
@@ -244,8 +244,9 @@ packages:
     peerDependencies:
       '@typescript-to-lua/language-extensions': ^1.19.0
 
-  '@bnana-phone/contracts@0.0.0':
-    resolution: {integrity: sha512-nlDmBHYyCxXX0gRskY6mbcbun0a8LUwiBdwmgb9RhV6Kd/JGHdnvF0/aanJTE0oE8w9cIYR8n3y1mm4cOjQGoA==}
+  '@bnana-phone/contracts@https://codeload.github.com/fynnhaupt/bnana-phone-sdk/tar.gz/33fa864764c78c107971c25a6698d0a04089fad3#path:packages/contracts':
+    resolution: {gitHosted: true, integrity: sha512-DOiDbYw9Quq1te3u1NChMlnxvqZ+aYYhlfBDjCLGkIzCjYeaUTqb1CA1+e2pb41MHNgodhiAi2lZR5o1KFmLdw==, path: packages/contracts, tarball: https://codeload.github.com/fynnhaupt/bnana-phone-sdk/tar.gz/33fa864764c78c107971c25a6698d0a04089fad3}
+    version: 0.0.0
 
   '@cacheable/memory@2.2.0':
     resolution: {integrity: sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ==}
@@ -1349,7 +1350,7 @@ snapshots:
     dependencies:
       '@typescript-to-lua/language-extensions': 1.19.0
 
-  '@bnana-phone/contracts@0.0.0': {}
+  '@bnana-phone/contracts@https://codeload.github.com/fynnhaupt/bnana-phone-sdk/tar.gz/33fa864764c78c107971c25a6698d0a04089fad3#path:packages/contracts': {}
 
   '@cacheable/memory@2.2.0':
     dependencies:

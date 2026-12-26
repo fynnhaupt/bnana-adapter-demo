@@ -11,7 +11,7 @@ This repository is two things:
 
 You write the server script in TypeScript, and [TypeScriptToLua](https://typescripttolua.github.io) compiles it to Lua. The types of AmericasM come from [`@americasm-sdk/tstl-types`](https://www.npmjs.com/package/@americasm-sdk/tstl-types), and those of the phone from `@bnana-phone/contracts` in the [Bnana Phone SDK](https://github.com/fynnhaupt/bnana-phone-sdk).
 
-> **Status: only the setup.** The resource builds, starts, and prints that it is a demo. It provides nothing yet, as the parts of the phone it talks to are not built either. All that this page says about domains is the plan, and it can still change.
+> **Status: built, but not tried in the game yet.** The adapter provides all five domains. `bnana-phone-core` and `bnana-phone-data` are still being built, so not everything it offers shows on the phone yet, and the contract between them can still change.
 
 ## How an adapter fits in
 
@@ -27,11 +27,11 @@ bnana-phone-core ⇄ bnana-phone-data ⇄ adapter ⇄ framework of the server
 
 An adapter only talks to `bnana-phone-data`, never to `bnana-phone-core`. It depends on `bnana-phone-data` and registers with it. As it is a resource of its own, an update of the phone changes nothing of yours.
 
-A server runs exactly one adapter. A second one will be refused.
+A server runs exactly one adapter. `bnana-phone-data` refuses a second one and prints the names of both.
 
 ### Domains
 
-A domain is one part of the data. An adapter will provide these:
+A domain is one part of the data. An adapter can provide these:
 
 | Domain     | Contents                                                 | Without it                                                                  |
 | ---------- | -------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -43,11 +43,23 @@ A domain is one part of the data. An adapter will provide these:
 
 So leave out what your server doesn't have. Everything else, such as contacts, messages and notes, is saved by `bnana-phone-data`, and an adapter can't provide it.
 
+### What the demo has
+
+| Domain     | In the demo                                                                                                                  | Its folder             |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `identity` | One character for each account, with the name of the player. The number comes from `bnana-phone-data`                        | `src/server/identity/` |
+| `config`   | Four services, four sites, three apps in the App Store (only their entries) and some defaults                                | `src/server/config/`   |
+| `world`    | The clock and the weather of the server, and a few places. There is no forecast, as the server only knows the weather of now | `src/server/world/`    |
+| `bank`     | Money, bills and activity for each character. Payments go to other characters, also to those who aren't on the server        | `src/server/bank/`     |
+| `vehicles` | Three vehicles for each character. "Bring it here" takes $150 and puts the vehicle where there is room near the player       | `src/server/vehicles/` |
+
+Money and vehicles are only in memory: they start anew when the resource or the server restarts. The bank keeps the last 300 entries of each character. A vehicle that disappears from the world is back in the garage. There is no way to get a vehicle out of the impound lot.
+
 ### The types
 
-`@bnana-phone/contracts` describes what goes back and forth between `bnana-phone-data` and an adapter: `IdentityProvider` for `identity`, and `Provider<'bank'>` and so on for the other domains. `src/server/types/exports.d.ts` tells the script which exports `bnana-phone-data` is going to have for it.
+`@bnana-phone/contracts` describes what goes back and forth between `bnana-phone-data` and an adapter: `IdentityProvider` for `identity`, and `Provider<'bank'>` and so on for the other domains. `src/server/types/exports.d.ts` tells the script which exports `bnana-phone-data` has for it.
 
-They are only types, and a draft: they let your editor and the build check your code, but there is nothing behind them on a server yet.
+They are only types: they let your editor and the build check your code, and nothing of them is left in the script.
 
 ### The `characterId` must never change
 
@@ -75,9 +87,41 @@ Requires [Node.js](https://nodejs.org) 26 and [pnpm](https://pnpm.io).
 
 The finished resource is in `build/`. Put it into the `resources` folder of your server, in a folder named like the resource. It only starts together with `bnana-phone-data`.
 
+### Trying things out
+
+These commands stand for what a framework would do by itself. They only work in the console of the server, not in the chat. `<player id>` is the id of a player who is on the server.
+
+| Command                                 | What happens                                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `demo_bill <player id> <amount> [text]` | The player gets a bill                                                                                        |
+| `demo_paycheck <player id> <amount>`    | The player gets money                                                                                         |
+| `demo_duty <service> <on\|off>`         | `police`, `ambulance`, `mechanic` or `taxi` goes on or off duty                                               |
+| `demo_mail <player id>`                 | The player gets a mail, through the export for any other resource. It fails until `bnana-phone-data` has mail |
+| `demo_park <player id>`                 | The vehicles of the player that are outside go back into the garage                                           |
+
+## Connecting your framework
+
+Go one domain at a time, and start the server in between. What you don't touch keeps working with the values of the demo.
+
+1. **Make the resource yours**, as described in [Using this template](#using-this-template), and add your framework to `dependencies`.
+2. **`identity`** first, as all the rest belongs to its characters. In `src/server/identity/index.ts`:
+   - `getCharacterId` returns the id of the character from your framework, as a string, and nothing while none is chosen.
+   - `load` adds the name and the number. If your framework has no phone numbers, keep `getNumber`. If it has, return them, and look them up in `findByNumber`, also for characters who aren't on the server. Compare only the digits.
+   - Call `getData().playerChanged(source)` whenever a player chooses or leaves a character.
+3. **`bank`**: replace `accounts.ts`, and let your framework hold the money.
+   - `actions.ts` checks the balance and books without a wait in between. With a database that has to be one transaction, also for both sides of a payment.
+   - Save the `requestId` with the booking, in the same transaction, and answer a known one with the result of the first time. The phone sends it again if it got no answer, and nobody should pay twice. Keep it as long as the booking: `lib/once.ts` forgets it after ten minutes, and with each restart.
+   - When money moves elsewhere, such as with a paycheck, a shop or an ATM, call `tell(characterId, 'bank', 'booked', …)`, and `billReceived` or `billGone` for bills. `commands.ts` shows both.
+4. **`vehicles`**: replace `owned.ts` with the vehicles of your framework, and what puts one into the world in `bring.ts`. It must take the fee and bring the vehicle, or do neither. Tell the phone about changes with `vehicleChanged`, `vehicleGone` and `drivingChanged`.
+5. **`world`**: put your places into `places.ts`. The clock and the weather follow the server by themselves. If a resource of yours plans the weather, send its plan as the forecast.
+6. **`config`**: your services, sites and defaults. Call `setDuty` when somebody goes on or off duty.
+7. **Take out the rest**: the notice, the `demo_` commands and `src/server/mail/`. For a domain that your server doesn't have, delete its folder and its line in `main.ts`. The fee in `vehicles/bring.ts` comes from `bank`, and the garage in `owned.ts` from `world`.
+
+`src/server/lib/` is made to stay: `data.ts` registers again when `bnana-phone-data` restarts, and sends news to the phones. An adapter in Lua doesn't need it, as `bnana-phone-data` has a file for that, `kit/server.lua`.
+
 ## Using this template
 
-These files still name the demo. Change them for your adapter:
+These files still belong to the demo. Change them for your adapter:
 
 | File                                                        | What to change                                                                                       |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -85,13 +129,14 @@ These files still name the demo. Change them for your adapter:
 | `package.json`                                              | `name`, the same as in `resource.toml`, `description` and `repository.url`; set `version` to `0.0.0` |
 | `.changeset/config.json`                                    | `repo` in the `changelog` entry, as `owner/repository`, so changelog links work                      |
 | `src/server/notice/index.ts` and `tests/lua/notice.test.ts` | The text that is printed at the start, which says that this is a demo                                |
+| `src/server/*/` and `tests/lua/`                            | The features, one after the other: see [Connecting your framework](#connecting-your-framework)       |
 | `README.md` and `AGENTS.md`                                 | Describe your adapter instead of the demo                                                            |
 
 In `resource.toml`, add the resource of your framework to `dependencies`, so that it starts before your adapter. To have calls of its exports type-checked, declare them in `src/server/types/exports.d.ts`.
 
-Keep `bnana-phone-data` in `dependencies`. If your server runs a copy of it under another name, use that name there and in `src/server/types/exports.d.ts`.
+Keep `bnana-phone-data` in `dependencies`. If your server runs a copy of it under another name, use that name there, in `src/server/types/exports.d.ts` and in `src/server/lib/data.ts`. `resource.toml` also asks for `entity_spawn`, which is only for vehicles.
 
-If the template came with a `CHANGELOG.md`, delete it, so your changelog starts with your first release. `LICENSE` is the one of the template: keep its notice if you pass your adapter on.
+Delete the `.md` files in `.changeset/`, except its `README.md`: they describe changes of the template under its name, and with an unknown name in them no release works. If the template came with a `CHANGELOG.md`, delete it, so your changelog starts with your first release. `LICENSE` is the one of the template: keep its notice if you pass your adapter on.
 
 For releases, let GitHub Actions open pull requests: in your repository, go to **Settings → Actions → General** and turn on **Allow GitHub Actions to create and approve pull requests**.
 
@@ -112,7 +157,7 @@ Releases are made with [Changesets](https://github.com/changesets/changesets):
 | `tests/lua/`    | Tests of the compiled script, with a fake game         |                    |
 | `scripts/`      | Helpers for building, releasing and hot reload         |                    |
 
-An adapter has only a server script. The script runs as Lua, not JavaScript: use the AmericasM API and the language features TypeScriptToLua supports, not Node.js or browser APIs. See TypeScriptToLua's [caveats](https://typescripttolua.github.io/docs/caveats).
+An adapter needs only a server script. The demo also has a small client script, `src/client/room/`, as only the game knows where there is room for a vehicle. The scripts run as Lua, not JavaScript: use the AmericasM API and the language features TypeScriptToLua supports, not Node.js or browser APIs. See TypeScriptToLua's [caveats](https://typescripttolua.github.io/docs/caveats).
 
 The format of `resource.toml` is described in the [manifest docs](https://americasm.tech/docs#manifest).
 
@@ -133,7 +178,7 @@ Run these from the root:
 
 `pnpm dev` restarts the resource through the admin API of the server, so this folder has to be in the `resources` folder of the server. It finds the CLI and `admin_token.txt` there. Set `AMERICASM_ADMIN_URL` if the API is not at `http://127.0.0.1:30123`, and `AMERICASM_ADMIN_TOKEN` to use another token. To only rebuild, run `pnpm dev:server`.
 
-The tests run the compiled script in Lua 5.4. `tests/lua/game.lua` stands in for the game and has only the functions the script uses: when you use another one, the test fails with its name, so add it there.
+The tests run the compiled script in Lua 5.4. `tests/lua/game.lua` stands in for the game and for `bnana-phone-data`, and has only the functions the script uses: when you use another one, the test fails with its name, so add it there.
 
 A pre-commit hook runs ESLint and Prettier on staged files.
 

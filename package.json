@@ -12,9 +12,11 @@
   "scripts": {
     "dev": "concurrently \"pnpm:dev:*\"",
     "dev:server": "tstl --watch -p tsconfig.server.json --noEmit false",
+    "dev:client": "tstl --watch -p tsconfig.client.json --noEmit false",
     "dev:hot-reload": "node scripts/hot-reload.ts",
-    "build": "node scripts/clean.ts && pnpm build:server && node scripts/pack.ts",
+    "build": "node scripts/clean.ts && concurrently \"pnpm:build:*\" && node scripts/pack.ts",
     "build:server": "tstl -p tsconfig.server.json --noEmit false",
+    "build:client": "tstl -p tsconfig.client.json --noEmit false",
     "type-check": "tsc -p tsconfig.node.json",
     "lint": "eslint --cache --max-warnings 0 --no-warn-ignored .",
     "lint:fix": "eslint --cache --max-warnings 0 --no-warn-ignored --fix .",
@@ -28,7 +30,7 @@
   },
   "devDependencies": {
     "@americasm-sdk/tstl-types": "^1.0.0",
-    "@bnana-phone/contracts": "^0.0.0",
+    "@bnana-phone/contracts": "github:fynnhaupt/bnana-phone-sdk#33fa864764c78c107971c25a6698d0a04089fad3&path:packages/contracts",
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.2.0",
     "@eslint/js": "^10.0.1",
