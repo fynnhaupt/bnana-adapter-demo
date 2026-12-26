@@ -1,0 +1,2 @@
+# Prettier keeps the line endings it finds, so Git decides: LF everywhere.
+* text=auto eol=lf
