@@ -2,7 +2,7 @@
 
 Demo adapter of the Bnana Phone for [AmericasM](https://github.com/Vonsek/AmericasM), and the template for the adapter of a server: a resource with only a server script, in TypeScript compiled to Lua by TypeScriptToLua.
 
-So far it is only the setup. It prints that it is a demo and provides nothing. The README says what is planned; don't write there that something works before it does.
+It provides all five domains of an adapter, with money and vehicles only in memory. The README says what works; don't write there that something works before it does.
 
 ## Stack
 
@@ -19,8 +19,8 @@ Tests: Vitest, which runs the compiled script in Lua 5.4 through `wasmoon`.
 
 - `src/server/` — server script, bundled to `dist/server.lua`
   - `main.ts` — the entry, only starts the features
-  - `<feature>/` — one folder per feature, such as `notice/`, with its `index.ts`
-  - `lib/` — helpers that belong to no feature; only when there are any
+  - `<feature>/` — one folder per feature, with its `index.ts`: `identity/`, `config/`, `world/`, `bank/` and `vehicles/` are the domains, `notice/` prints that this is a demo, `mail/` shows a public export
+  - `lib/` — helpers that belong to no feature: `data.ts` (registering with `bnana-phone-data` and news to the phones), `once.ts` (no action happens twice), `console.ts` (commands), `values.ts` (times and ids)
   - `types/` — declaration files: `exports.d.ts` has the exports of `bnana-phone-data`
 - `tests/lua/` — tests of the script, with a fake game; not in `src/server`, where TSTL would compile them into the bundle
 - `scripts/` — Node helpers: `clean.ts` removes `dist/`, `pack.ts` copies `dist/`, `resource.toml`, README, changelog and license into `build/`, `version.ts` copies the version of `package.json` into `resource.toml`, `hot-reload.ts` restarts the resource on the local server
@@ -50,14 +50,19 @@ A Husky pre-commit hook runs lint-staged: ESLint with fixes and Prettier on stag
 
 - Run `pnpm lint`, `pnpm format`, `pnpm type-check`, `pnpm test` and `pnpm build` before you call a change done.
 - Add a changeset with `pnpm changeset` to each change that a user of the resource notices.
-- This is a template: when a new place names the demo, add it to the table under "Using this template" in the README.
+- This is a template: when a new place names the demo, add it to the table under "Using this template" in the README. Keep each feature small and easy to copy. When you change what somebody has to replace, update "Connecting your framework" there.
+- All sample content is made up and in our own words: no names of real people or brands. Only the spots in `world/places.ts` are where they are in the game. Businesses have numbers from 555-0000 to 555-0999, as `bnana-phone-data` gives characters those from 555-1000 on.
 
 ### The adapter
 
 - It only talks to `bnana-phone-data`, never to `bnana-phone-core`.
-- Its types come from `@bnana-phone/contracts`; never write them again here. That package has only types, so use `import type`. The contract is a draft, and `bnana-phone-data` doesn't have the exports yet.
+- Its types come from `@bnana-phone/contracts`; never write them again here. That package has only types, so use `import type`.
+- Register with `onDataStart` of `lib/data.ts`, so that it happens again when `bnana-phone-data` restarts. Send news with `tell` or `tellAll`, which never stop the caller: what they tell has happened already.
 - The `characterId` of a character never changes. All data belongs to it, never to `source`.
-- Money is only held by the framework of a server. An action that moves it gets a `requestId`: save it together with the booking, and answer a known one with the result of the first time.
+- Money is only held by the framework of a server. An action that moves it gets a `requestId`: save it together with the booking, and answer a known one with the result of the first time. The demo does it in memory, with `answerOnce`: put every action that changes something into it.
+- Whatever waits, such as an export of another resource, `Wait` or a database, lets other requests in between. So check and book without a wait in between, or check again after it.
+- An action that takes money in another domain than `bank`, such as `bringHere`, does it with `pay` of `bank/`, which also sends `booked`.
+- Commands to try something out go through `onConsole`, which refuses players, and are named `demo_…`.
 
 ### Script
 
@@ -74,4 +79,4 @@ A Husky pre-commit hook runs lint-staged: ESLint with fixes and Prettier on stag
 
 ### Tests
 
-Tests run the bundle, compiled anew before each run, and use it from outside. `startServer` of `game.ts` starts it in a Lua VM of its own. `game.lua` stands in for AmericasM and has only the functions the script uses: a missing one fails the test with its name, so add it there, as AmericasM documents it.
+Tests run the bundle, compiled anew before each run, and use it from outside. `startServer` of `game.ts` starts it in a Lua VM of its own, and asks it as the phone would, with `load` and `begin`. Time passes only with `advance` and while an answer is awaited. `game.lua` stands in for AmericasM and for `bnana-phone-data`, and has only the functions the script uses: a missing one fails the test with its name, so add it there, as AmericasM documents it.

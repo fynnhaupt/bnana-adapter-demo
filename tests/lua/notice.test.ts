@@ -6,6 +6,6 @@ test('says at the start what it is', async () => {
 
   expect(server.printed).toEqual([
     `${RESOURCE_NAME}: This is a demo adapter, not for a server with players.`,
-    `${RESOURCE_NAME}: It provides nothing yet, so the phone gets no data from it.`
+    `${RESOURCE_NAME}: Money and vehicles are made up, and start anew with each restart of it.`
   ]);
 });

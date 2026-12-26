@@ -3,5 +3,5 @@
 export function startNotice(this: void): void {
   const name = GetCurrentResourceName();
   print(`${name}: This is a demo adapter, not for a server with players.`);
-  print(`${name}: It provides nothing yet, so the phone gets no data from it.`);
+  print(`${name}: Money and vehicles are made up, and start anew with each restart of it.`);
 }

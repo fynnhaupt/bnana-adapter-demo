@@ -8,5 +8,9 @@ author = "Fynn Haupt <fynn.haupt2@gmail.com>"
 description = "A demo adapter for the Bnana Phone"
 dependencies = ["bnana-phone-data"]
 
+[capabilities]
+# To put a vehicle into the world with "Bring it here".
+entity_spawn = true
+
 [scripts]
 server = ["dist/server.lua"]

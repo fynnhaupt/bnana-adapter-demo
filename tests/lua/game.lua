@@ -1,13 +1,44 @@
--- Stands in for the server of AmericasM in one Lua VM. `game.ts` starts it.
+-- Stands in for the server of AmericasM in one Lua VM, and for `bnana-phone-data`. `game.ts` starts it and
+-- tells it when time passes.
 --
 -- It has only the functions that the script uses. One that is missing here fails the test with its name,
 -- also when the script catches the error: add it then, as AmericasM documents it.
 
 fake = {}
 
+local DATA = 'bnana-phone-data'
+local START = 1700000000 -- s
+
+local now = 0 -- ms
+local threads = {}
+local commands = {}
+local handlers = {}
+local players = {}
+local vehicles = {}
+local lastNetId = 100
+
+-- What `bnana-phone-data` knows. It forgets who has registered when it restarts.
+local isDataRunning = true
+local providers = {}
+local numbers = {}
+local lastNumber = 999
+
+-- What the tests set.
+local world = {}
+local settings = {
+  -- So long `findNumber` waits, as for a database.
+  findNumberTakes = 0,
+  -- So long the server needs to make a vehicle. Below 0 it refuses them all.
+  vehicleTakes = 40,
+  pushFails = false
+}
+
 -- What the tests look at.
 local printed = {}
 local problems = {}
+local pushed = {}
+local mails = {}
+local results = {}
 
 local function fail(problem)
   problems[#problems + 1] = problem
@@ -21,6 +52,225 @@ function print(...)
   end
   printed[#printed + 1] = table.concat(parts, '\t')
 end
+
+--------------------------------------------------------------------------------
+-- Time
+
+function os.time()
+  return START + now // 1000
+end
+
+function GetGameTimer()
+  return now
+end
+
+function CreateThread(run)
+  threads[#threads + 1] = { routine = coroutine.create(run), at = now }
+end
+
+function Wait(ms)
+  coroutine.yield(ms)
+end
+
+local function runThreads()
+  local due = threads
+  threads = {}
+  for _, thread in ipairs(due) do
+    if thread.at <= now then
+      local isFine, result = coroutine.resume(thread.routine)
+      if not isFine then
+        problems[#problems + 1] = tostring(result)
+      end
+      thread.at = now + (result or 0)
+    end
+    if coroutine.status(thread.routine) ~= 'dead' then
+      threads[#threads + 1] = thread
+    end
+  end
+end
+
+--------------------------------------------------------------------------------
+-- Events and commands
+
+function AddEventHandler(name, handler)
+  handlers[name] = handlers[name] or {}
+  table.insert(handlers[name], handler)
+end
+
+function RegisterCommand(name, handler)
+  commands[name] = handler
+end
+
+--------------------------------------------------------------------------------
+-- Players and the world
+
+function GetPlayerIdentifierByType(id, kind)
+  local player = players[id]
+  if player ~= nil and (kind == 'cta' or kind == 'license') then
+    return kind .. ':' .. player.account
+  end
+end
+
+function GetPlayerName(id)
+  return players[id] and players[id].name or 'Player ' .. id
+end
+
+function GetPlayerCoords(id)
+  local player = players[id]
+  if player ~= nil then
+    return player.x, player.y, player.z
+  end
+end
+
+function GetPlayerHeading(id)
+  return players[id] and players[id].heading
+end
+
+function GetPlayerRoutingBucket(id)
+  return players[id] and players[id].bucket or 0
+end
+
+function GetPlayerVehicle(id)
+  local player = players[id]
+  if player == nil or player.netId == nil then
+    return 0, -1
+  end
+  return player.netId, player.seat
+end
+
+function GetWorldTime()
+  return world.hour, world.minute, world.hour and 0, world.isFrozen
+end
+
+function GetWorldWeather()
+  return world.weather
+end
+
+function SpawnServerVehicle(model, x, y, z, heading, options)
+  lastNetId = lastNetId + 1
+  vehicles[lastNetId] = {
+    model = model,
+    pos = { x = x, y = y, z = z },
+    heading = heading,
+    options = options,
+    readyAt = settings.vehicleTakes >= 0 and now + settings.vehicleTakes or nil
+  }
+  return lastNetId
+end
+
+function GetSpawnedVehicleState(netId)
+  local vehicle = vehicles[netId]
+  if vehicle ~= nil and vehicle.readyAt ~= nil and vehicle.readyAt <= now then
+    return { pos = vehicle.pos, bucket = vehicle.options.routing_bucket, seats = {} }
+  end
+end
+
+function DeleteServerVehicle(netId)
+  local isThere = vehicles[netId] ~= nil
+  vehicles[netId] = nil
+  return isThere
+end
+
+--------------------------------------------------------------------------------
+-- `bnana-phone-data`
+
+-- What goes to another resource is copied. Functions can be called over there.
+local function copy(value)
+  if type(value) ~= 'table' then
+    return value
+  end
+  local result = {}
+  for key, item in pairs(value) do
+    result[key] = copy(item)
+  end
+  return result
+end
+
+local function getDigits(number)
+  return (number:gsub('%D', ''))
+end
+
+local data = {}
+
+function data.provide(domain, provider)
+  assert(provider.contract == 1, 'Another version of the contract')
+  providers[domain] = copy(provider)
+  return true
+end
+
+function data.provideIdentity(provider)
+  return data.provide('identity', provider)
+end
+
+function data.getNumber(characterId)
+  if numbers[characterId] == nil then
+    lastNumber = lastNumber + 1
+    numbers[characterId] = '555-' .. lastNumber
+  end
+  return numbers[characterId]
+end
+
+local function toPlayer(id)
+  local identity = providers.identity.load(id)
+  return identity
+    and { source = id, characterId = identity.characterId, number = identity.number }
+end
+
+function data.findPlayer(characterId)
+  for id in pairs(players) do
+    local player = toPlayer(id)
+    if player ~= nil and player.characterId == characterId then
+      return player
+    end
+  end
+end
+
+function data.findNumber(number)
+  if settings.findNumberTakes > 0 then
+    Wait(settings.findNumberTakes)
+  end
+  for characterId, own in pairs(numbers) do
+    if getDigits(own) == getDigits(number) then
+      return { characterId = characterId, player = data.findPlayer(characterId) }
+    end
+  end
+end
+
+function data.push(domain, target, event, news)
+  if settings.pushFails then
+    error('the phone is broken')
+  end
+  pushed[#pushed + 1] = { domain = domain, target = target, event = event, data = news }
+  return true
+end
+
+function data.sendMail(characterId, mail)
+  mails[#mails + 1] = { characterId = characterId, mail = mail }
+  return { ok = true, data = { id = 'mail-' .. #mails } }
+end
+
+function GetResourceState(name)
+  return name == DATA and isDataRunning and 'started' or 'missing'
+end
+
+exports = setmetatable({}, {
+  __index = function(_, resource)
+    if resource ~= DATA then
+      return fail('There is no resource "' .. tostring(resource) .. '" with exports')
+    end
+    return setmetatable({}, {
+      __index = function(_, name)
+        return function(...)
+          if not isDataRunning then
+            error("resource '" .. DATA .. "' is not loaded")
+          end
+          local run = data[name] or fail('There is no export ' .. DATA .. ':' .. name)
+          return copy(run(table.unpack(copy({ ... }), 1, select('#', ...))))
+        end
+      end
+    })
+  end
+})
 
 --------------------------------------------------------------------------------
 -- For `game.ts`
@@ -45,8 +295,100 @@ function fake.run(file, code)
   assert(load(code, '@' .. file, 't'))()
 end
 
+function fake.tick(ms)
+  now = now + ms
+  runThreads()
+end
+
+function fake.connect(id, player)
+  players[id] = player
+end
+
+function fake.disconnect(id)
+  players[id] = nil
+end
+
+function fake.setPlayer(id, name, value)
+  players[id][name] = value
+end
+
+function fake.setWorld(state)
+  world = state
+end
+
+function fake.set(name, value)
+  settings[name] = value
+end
+
+function fake.moveVehicle(netId, x, y, z)
+  vehicles[netId].pos = { x = x, y = y, z = z }
+end
+
+function fake.stopData()
+  isDataRunning = false
+  providers = {}
+end
+
+--- The restart of any resource, of which each one hears.
+function fake.startResource(name)
+  if name == DATA then
+    isDataRunning = true
+  end
+  for _, handler in ipairs(handlers.onResourceStart or {}) do
+    handler(name)
+  end
+end
+
+function fake.identify(id)
+  return copy(providers.identity.load(id))
+end
+
+--- As core asks through `bnana-phone-data`: without an action it is `load`. In a thread, as it can wait.
+function fake.request(key, id, domain, action, payload, requestId)
+  local provider = providers[domain] or error('Nobody provides ' .. domain)
+  local run = action == nil and provider.load or provider.actions[action]
+  CreateThread(function()
+    local isFine, result = pcall(run, toPlayer(id), payload, requestId)
+    results[key] = { isFine = isFine, result = isFine and copy(result) or tostring(result) }
+  end)
+end
+
+function fake.getResult(key)
+  return results[key]
+end
+
+function fake.command(from, name, args)
+  local handler = commands[name] or fail('There is no command ' .. name)
+  handler(from, args, name .. ' ' .. table.concat(args, ' '))
+end
+
+function fake.getProviders()
+  local names = {}
+  for name in pairs(providers) do
+    names[#names + 1] = name
+  end
+  table.sort(names)
+  return names
+end
+
+function fake.getVehicles()
+  local list = {}
+  for netId, vehicle in pairs(vehicles) do
+    list[#list + 1] = { netId = netId, model = vehicle.model, pos = vehicle.pos, options = vehicle.options }
+  end
+  return list
+end
+
 function fake.getPrinted()
   return printed
+end
+
+function fake.getPushed()
+  return pushed
+end
+
+function fake.getMails()
+  return mails
 end
 
 function fake.getProblems()
