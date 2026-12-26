@@ -19,6 +19,8 @@ interface Booking {
 
 /** So many entries go to the phone at once. */
 const PAGE = 50;
+/** What is older is forgotten, as all of this is in memory. */
+const MAX_ACTIVITY = 300;
 
 const accounts = new Map<string, Account>();
 
@@ -86,6 +88,7 @@ export function book(
   const activity: BankActivity = { ...entry, id: createId(), at: getNow() };
   account.balance += entry.amount;
   account.activity.unshift(activity);
+  if (account.activity.length > MAX_ACTIVITY) account.activity.pop();
   return { balance: account.balance, activity };
 }
 

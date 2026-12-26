@@ -216,3 +216,43 @@ test('takes commands only from the console, and only sensible ones', async () =>
   ]);
   expect(server.load(1, 'bank').balance).toBe(START);
 });
+
+test('remembers a request for some minutes, but not forever', async () => {
+  const server = await startWithTwo();
+  const pay = () =>
+    server.begin(1, 'bank', 'sendMoney', { number: '555-1001', amount: 200 }, 'pay-1')();
+  const first = pay();
+
+  server.skip(9 * 60_000);
+  expect(pay()).toEqual(first);
+  server.skip(2 * 60_000);
+  expect(pay()).toMatchObject({ ok: true, data: { balance: START - 400 } });
+});
+
+test('keeps the newest 300 entries', async () => {
+  const server = await startWithTwo();
+  for (let amount = 1; amount <= 310; amount += 1) server.command(`demo_paycheck 1 ${amount}`);
+
+  const all = [...server.load(1, 'bank').activity];
+  let hasMore = true;
+  while (hasMore) {
+    const answer = server.begin(1, 'bank', 'loadActivity', { before: all.at(-1)!.id })();
+    if (!answer.ok) throw new Error('No page');
+    all.push(...toList<(typeof all)[number]>(answer.data.activity));
+    hasMore = answer.data.hasMore;
+  }
+  expect(all.map(({ amount }) => amount)).toEqual(
+    Array.from({ length: 300 }, (_, index) => 310 - index)
+  );
+});
+
+test('takes amounts up to 999,999,999', async () => {
+  const server = await startWithTwo();
+  server.command('demo_paycheck 1 1000000000');
+  server.command('demo_paycheck 1 1e400');
+  server.command('demo_bill 1 1000000000');
+  expect(server.pushed).toEqual([]);
+
+  server.command('demo_paycheck 1 999999999');
+  expect(server.load(1, 'bank').balance).toBe(START + 999_999_999);
+});

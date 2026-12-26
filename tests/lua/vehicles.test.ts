@@ -158,3 +158,34 @@ test('parks what is outside, so that it can be brought again', async () => {
   });
   expect(bring(server, 'dirt-bike')()).toMatchObject({ ok: true });
 });
+
+test('puts a vehicle that vanished back into the garage, also while it is driven', async () => {
+  const server = await startWithAda();
+  bring(server, 'dirt-bike')();
+  const [{ netId }] = server.vehicles;
+  server.sitIn(1, netId);
+  server.advance(2000);
+  const before = server.pushed.length;
+
+  server.removeVehicle(netId);
+  server.sitIn(1);
+  server.advance(4000);
+  expect(server.pushed.slice(before)).toMatchObject([
+    { event: 'vehicleChanged', data: { vehicle: { id: 'dirt-bike', state: 'garage' } } },
+    { event: 'drivingChanged' }
+  ]);
+  expect(bring(server, 'dirt-bike')()).toMatchObject({ ok: true });
+});
+
+test('does not take a vehicle for gone that is still being made', async () => {
+  const server = await startWithAda();
+  // So that the check comes while the server is at it.
+  server.set('vehicleTakes', 800);
+  server.advance(1600);
+  const answer = bring(server, 'dirt-bike');
+  server.advance(3000);
+
+  expect(answer()).toMatchObject({ ok: true, data: { vehicle: { state: 'outside' } } });
+  expect(server.pushed.map(({ event }) => event)).toEqual(['booked']);
+  expect(server.vehicles).toHaveLength(1);
+});

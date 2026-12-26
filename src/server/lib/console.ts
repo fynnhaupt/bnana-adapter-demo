@@ -13,8 +13,11 @@ export function onConsole(
   });
 }
 
-/** A whole number above 0. */
+const MAX_COUNT = 999_999_999;
+
+/** A whole number from 1 to `MAX_COUNT`. */
 export function toCount(this: void, text: string | undefined): number | undefined {
   const count = tonumber(text ?? '');
-  return count !== undefined && count >= 1 && count % 1 === 0 ? count : undefined;
+  if (count === undefined || count < 1 || count > MAX_COUNT || count % 1 !== 0) return undefined;
+  return count;
 }

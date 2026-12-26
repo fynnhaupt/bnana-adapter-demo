@@ -44,6 +44,7 @@ type Fake = {
   setWorld: (world: World) => void;
   set: (name: string, value: unknown) => void;
   moveVehicle: (netId: number, x: number, y: number, z: number) => void;
+  removeVehicle: (netId: number) => void;
   stopData: () => void;
   startResource: (name: string) => void;
   identify: (id: number) => Identity | undefined;
@@ -132,6 +133,8 @@ export async function startServer() {
 
   return {
     advance,
+    /** Lets a long time pass at once. */
+    skip: (ms: number) => checked(() => fake.tick(ms)),
 
     /** A player, whose account is made of the name. */
     connect(id: number, name: string, player: Partial<Player> = {}) {
@@ -148,6 +151,7 @@ export async function startServer() {
     setWorld: (world: World) => fake.setWorld(world),
     set: <Name extends keyof Settings>(name: Name, value: Settings[Name]) => fake.set(name, value),
     moveVehicle: fake.moveVehicle,
+    removeVehicle: (netId: number) => fake.removeVehicle(netId),
 
     stopData: () => fake.stopData(),
     startResource: (name = DATA) => checked(() => fake.startResource(name)),

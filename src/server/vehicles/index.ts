@@ -7,7 +7,7 @@ import { getData, onDataStart } from '../lib/data';
 import { BRING_FEE, bringHere } from './bring';
 import { checkDriving } from './driving';
 import { getGarage } from './owned';
-import { park } from './park';
+import { park, parkVanished } from './park';
 
 const CHECK_EVERY = 2000; // ms
 
@@ -27,6 +27,7 @@ export function startVehicles(this: void): void {
 
   CreateThread(() => {
     while (true) {
+      parkVanished();
       checkDriving();
       Wait(CHECK_EVERY);
     }

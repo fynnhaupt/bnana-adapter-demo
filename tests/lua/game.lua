@@ -320,6 +320,11 @@ function fake.moveVehicle(netId, x, y, z)
   vehicles[netId].pos = { x = x, y = y, z = z }
 end
 
+--- As when another script deletes it.
+function fake.removeVehicle(netId)
+  vehicles[netId] = nil
+end
+
 function fake.stopData()
   isDataRunning = false
   providers = {}

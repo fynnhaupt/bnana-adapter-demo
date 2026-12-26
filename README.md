@@ -53,7 +53,7 @@ So leave out what your server doesn't have. Everything else, such as contacts, m
 | `bank`     | Money, bills and activity for each character. Payments go to other characters, also to those who aren't on the server        | `src/server/bank/`     |
 | `vehicles` | Three vehicles for each character. "Bring it here" takes $150 and puts the vehicle in front of the player                    | `src/server/vehicles/` |
 
-Money and vehicles are only in memory: they start anew when the resource or the server restarts. There is no way to get a vehicle out of the impound lot.
+Money and vehicles are only in memory: they start anew when the resource or the server restarts. The bank keeps the last 300 entries of each character. A vehicle that disappears from the world is back in the garage. There is no way to get a vehicle out of the impound lot.
 
 ### The types
 
@@ -110,7 +110,7 @@ Go one domain at a time, and start the server in between. What you don't touch k
    - Call `getData().playerChanged(source)` whenever a player chooses or leaves a character.
 3. **`bank`**: replace `accounts.ts`, and let your framework hold the money.
    - `actions.ts` checks the balance and books without a wait in between. With a database that has to be one transaction, also for both sides of a payment.
-   - Save the `requestId` with the booking, in the same transaction, and answer a known one with the result of the first time. The phone sends it again if it got no answer, and nobody should pay twice. `lib/once.ts` only remembers it until the next restart.
+   - Save the `requestId` with the booking, in the same transaction, and answer a known one with the result of the first time. The phone sends it again if it got no answer, and nobody should pay twice. Keep it as long as the booking: `lib/once.ts` forgets it after ten minutes, and with each restart.
    - When money moves elsewhere, such as with a paycheck, a shop or an ATM, call `tell(characterId, 'bank', 'booked', …)`, and `billReceived` or `billGone` for bills. `commands.ts` shows both.
 4. **`vehicles`**: replace `owned.ts` with the vehicles of your framework, and what puts one into the world in `bring.ts`. It must take the fee and bring the vehicle, or do neither. Tell the phone about changes with `vehicleChanged`, `vehicleGone` and `drivingChanged`.
 5. **`world`**: put your places into `places.ts`. The clock and the weather follow the server by themselves. If a resource of yours plans the weather, send its plan as the forecast.
