@@ -14,3 +14,4 @@ entity_spawn = true
 
 [scripts]
 server = ["dist/server.lua"]
+client = ["dist/client.lua"]

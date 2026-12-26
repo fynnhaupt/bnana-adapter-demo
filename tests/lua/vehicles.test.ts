@@ -92,6 +92,19 @@ test('takes no fee if the server refuses the vehicle', async () => {
   expect(bring(server, 'dirt-bike')()).toMatchObject({ ok: true });
 });
 
+test('takes no fee without free room near the player', async () => {
+  const server = await startWithAda();
+  for (const room of ['none', 'far', 'silent'] as const) {
+    server.set('room', room);
+    expect(bring(server, 'dirt-bike')()).toEqual({ ok: false, error: 'no-room' });
+  }
+  expect(server.vehicles).toEqual([]);
+  expect(getMoney(server)).toBe(MONEY);
+
+  server.set('room', 'free');
+  expect(bring(server, 'dirt-bike')()).toMatchObject({ ok: true });
+});
+
 test('takes no fee if it is not known where the player is', async () => {
   const server = await startWithAda();
   server.setPosition(1, undefined);

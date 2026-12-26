@@ -25,6 +25,7 @@ interface World {
 interface Settings {
   findNumberTakes: number;
   vehicleTakes: number;
+  room: 'free' | 'none' | 'far' | 'silent';
   pushFails: boolean;
 }
 

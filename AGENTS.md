@@ -1,6 +1,6 @@
 ## Project
 
-Demo adapter of the Bnana Phone for [AmericasM](https://github.com/Vonsek/AmericasM), and the template for the adapter of a server: a resource with only a server script, in TypeScript compiled to Lua by TypeScriptToLua.
+Demo adapter of the Bnana Phone for [AmericasM](https://github.com/Vonsek/AmericasM), and the template for the adapter of a server: a resource with a server script and a small client script, in TypeScript compiled to Lua by TypeScriptToLua.
 
 It provides all five domains of an adapter, with money and vehicles only in memory. The README says what works; don't write there that something works before it does.
 
@@ -9,7 +9,7 @@ It provides all five domains of an adapter, with money and vehicles only in memo
 pnpm, Node 26.
 
 - Language: TypeScript 6
-- Script: `typescript-to-lua`, Lua 5.4 target, one Lua bundle
+- Script: `typescript-to-lua`, Lua 5.4 target, one Lua bundle per side
 - Types: `@americasm-sdk/tstl-types` (AmericasM), `@bnana-phone/contracts` (the contract with `bnana-phone-data`, from [bnana-phone-sdk](https://github.com/fynnhaupt/bnana-phone-sdk))
 - Tooling: `eslint` (`typescript-eslint`), `prettier`, `husky`, `lint-staged`, Changesets
 
@@ -17,6 +17,7 @@ Tests: Vitest, which runs the compiled script in Lua 5.4 through `wasmoon`.
 
 ## Layout
 
+- `src/client/` — client script, bundled to `dist/client.lua`: only `room/`, which looks for free room for a vehicle when the server asks
 - `src/server/` — server script, bundled to `dist/server.lua`
   - `main.ts` — the entry, only starts the features
   - `<feature>/` — one folder per feature, with its `index.ts`: `identity/`, `config/`, `world/`, `bank/` and `vehicles/` are the domains, `notice/` prints that this is a demo, `mail/` shows a public export
@@ -25,7 +26,7 @@ Tests: Vitest, which runs the compiled script in Lua 5.4 through `wasmoon`.
 - `tests/lua/` — tests of the script, with a fake game; not in `src/server`, where TSTL would compile them into the bundle
 - `scripts/` — Node helpers: `clean.ts` removes `dist/`, `pack.ts` copies `dist/`, `resource.toml`, README, changelog and license into `build/`, `version.ts` copies the version of `package.json` into `resource.toml`, `hot-reload.ts` restarts the resource on the local server
 - `resource.toml` — the resource manifest; see https://americasm.tech/docs#manifest
-- `tsconfig.*.json` — `server` (TSTL) and `node` (`vitest.config.ts`, `scripts/` and `tests/`)
+- `tsconfig.*.json` — `client` and `server` (TSTL) and `node` (`vitest.config.ts`, `scripts/` and `tests/`)
 
 `dist/` and `build/` are generated; do not edit them. When you add a script file, check that `resource.toml` still lists what the resource needs.
 
@@ -71,7 +72,7 @@ A Husky pre-commit hook runs lint-staged: ESLint with fixes and Prettier on stag
 - Nothing happens on import: a file has only constants, state and functions at its top level. What registers something is in a function that `start<Feature>()` calls.
 - Split a feature into files by task, each with its own state, which others reach only through its functions; never export a `let`.
 - A feature imports from another one only through its `index.ts`. What several need without belonging to one goes in `lib/`, which never imports from a feature.
-- Use only what TypeScriptToLua supports, and no Node or DOM APIs. Don't use `americasm-compat-fivem`: call AmericasM's own functions.
+- Use only what TypeScriptToLua supports, and no Node or DOM APIs. Don't use `americasm-compat-fivem`: call AmericasM's own functions, and game natives by hash, which are only in `src/client/room/natives.ts`.
 - A client can send anything: check the type of every argument of a net event, and take the player from `source`, never from the arguments.
 - Declare own events, exports and `GlobalState` keys in `src/server/types/`, and prefix their names with the resource name.
 - Write `this: void` first in every named function, so TypeScriptToLua calls it with `.` and not `:`.

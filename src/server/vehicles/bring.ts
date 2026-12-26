@@ -1,14 +1,14 @@
-// "Bring it here": takes the fee and puts the vehicle in front of the player, or does neither.
+// "Bring it here": takes the fee and puts the vehicle next to the player, or does neither.
 
 import type { ActionHandler, VehiclesDomain } from '@bnana-phone/contracts';
 import { canPay, pay } from '../bank';
 import { answerOnce } from '../lib/once';
 import { getNow } from '../lib/values';
 import { getGarage, type OwnedVehicle } from './owned';
+import { findRoom } from './room';
 
 export const BRING_FEE = 150;
 
-const AHEAD = 5; // m
 /** So long the server has to make the vehicle. It takes a tick or two. */
 const PATIENCE = 1000; // ms
 const LOOK_EVERY = 40; // ms
@@ -17,22 +17,14 @@ const onTheWay = new Set<OwnedVehicle>();
 
 /** Puts the vehicle into the world and waits until it is there. Nothing if that doesn't work. */
 function spawn(this: void, source: number, { model, vehicle }: OwnedVehicle): number | undefined {
-  const [x, y, z] = GetPlayerCoords(source);
-  if (x === undefined || y === undefined || z === undefined) return undefined;
+  const room = findRoom(source);
+  if (room === undefined) return undefined;
 
-  const heading = GetPlayerHeading(source) ?? 0;
-  const netId = SpawnServerVehicle(
-    model,
-    x - Math.sin(heading) * AHEAD,
-    y + Math.cos(heading) * AHEAD,
-    z,
-    heading,
-    {
-      plate: vehicle.plate,
-      color_primary: tonumber(vehicle.paint.slice(1), 16),
-      routing_bucket: GetPlayerRoutingBucket(source)
-    }
-  );
+  const netId = SpawnServerVehicle(model, room.x, room.y, room.z, room.heading, {
+    plate: vehicle.plate,
+    color_primary: tonumber(vehicle.paint.slice(1), 16),
+    routing_bucket: GetPlayerRoutingBucket(source)
+  });
   // 0 if there is too much to do. The server can also refuse it a moment later.
   if (netId === 0) return undefined;
   for (let waited = 0; waited < PATIENCE; waited += LOOK_EVERY) {

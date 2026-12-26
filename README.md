@@ -51,7 +51,7 @@ So leave out what your server doesn't have. Everything else, such as contacts, m
 | `config`   | Four services, four sites, three apps in the App Store (only their entries) and some defaults                                | `src/server/config/`   |
 | `world`    | The clock and the weather of the server, and a few places. There is no forecast, as the server only knows the weather of now | `src/server/world/`    |
 | `bank`     | Money, bills and activity for each character. Payments go to other characters, also to those who aren't on the server        | `src/server/bank/`     |
-| `vehicles` | Three vehicles for each character. "Bring it here" takes $150 and puts the vehicle in front of the player                    | `src/server/vehicles/` |
+| `vehicles` | Three vehicles for each character. "Bring it here" takes $150 and puts the vehicle where there is room near the player       | `src/server/vehicles/` |
 
 Money and vehicles are only in memory: they start anew when the resource or the server restarts. The bank keeps the last 300 entries of each character. A vehicle that disappears from the world is back in the garage. There is no way to get a vehicle out of the impound lot.
 
@@ -157,7 +157,7 @@ Releases are made with [Changesets](https://github.com/changesets/changesets):
 | `tests/lua/`    | Tests of the compiled script, with a fake game         |                    |
 | `scripts/`      | Helpers for building, releasing and hot reload         |                    |
 
-An adapter has only a server script. The script runs as Lua, not JavaScript: use the AmericasM API and the language features TypeScriptToLua supports, not Node.js or browser APIs. See TypeScriptToLua's [caveats](https://typescripttolua.github.io/docs/caveats).
+An adapter needs only a server script. The demo also has a small client script, `src/client/room/`, as only the game knows where there is room for a vehicle. The scripts run as Lua, not JavaScript: use the AmericasM API and the language features TypeScriptToLua supports, not Node.js or browser APIs. See TypeScriptToLua's [caveats](https://typescripttolua.github.io/docs/caveats).
 
 The format of `resource.toml` is described in the [manifest docs](https://americasm.tech/docs#manifest).
 

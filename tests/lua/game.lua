@@ -30,6 +30,9 @@ local settings = {
   findNumberTakes = 0,
   -- So long the server needs to make a vehicle. Below 0 it refuses them all.
   vehicleTakes = 40,
+  -- What the game of a player answers about free room: `free` is 5 m ahead, `none`, `far` is too far away,
+  -- and `silent` is no answer.
+  room = 'free',
   pushFails = false
 }
 
@@ -91,6 +94,45 @@ end
 function AddEventHandler(name, handler)
   handlers[name] = handlers[name] or {}
   table.insert(handlers[name], handler)
+end
+
+function RegisterNetEvent() end
+
+local function hearFrom(id, name, ...)
+  source = id
+  for _, handler in ipairs(handlers[name] or {}) do
+    handler(...)
+  end
+  source = nil
+end
+
+--- The client script has its own tests. Here its answer comes with the next tick.
+function TriggerClientEvent(name, id, question, heading)
+  if name ~= 'bnana-phone-adapter-demo:findRoom' then
+    fail('No client knows the event ' .. name)
+  end
+  if settings.room == 'silent' then
+    return
+  end
+  CreateThread(function()
+    local player = players[id]
+    local distance = settings.room == 'far' and 500 or 5
+    local answer = 'bnana-phone-adapter-demo:roomFound'
+    if settings.room == 'none' or player == nil or player.x == nil then
+      hearFrom(id, answer, question)
+    else
+      -- Somebody else has no say in it.
+      hearFrom(id + 1, answer, question, player.x, player.y, player.z)
+      hearFrom(
+        id,
+        answer,
+        question,
+        player.x - math.sin(heading) * distance,
+        player.y + math.cos(heading) * distance,
+        player.z
+      )
+    end
+  end)
 end
 
 function RegisterCommand(name, handler)

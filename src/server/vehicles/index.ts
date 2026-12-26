@@ -8,6 +8,7 @@ import { BRING_FEE, bringHere } from './bring';
 import { checkDriving } from './driving';
 import { getGarage } from './owned';
 import { park, parkVanished } from './park';
+import { startRoom } from './room';
 
 const CHECK_EVERY = 2000; // ms
 
@@ -21,6 +22,7 @@ const vehicles: Provider<'vehicles'> = {
 };
 
 export function startVehicles(this: void): void {
+  startRoom();
   onDataStart(() => {
     getData().provide('vehicles', vehicles);
   });
