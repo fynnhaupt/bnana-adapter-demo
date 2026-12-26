@@ -10,7 +10,7 @@ pnpm, Node 26.
 
 - Language: TypeScript 6
 - Script: `typescript-to-lua`, Lua 5.4 target, one Lua bundle
-- Types: `@americasm-sdk/tstl-types`
+- Types: `@americasm-sdk/tstl-types` (AmericasM), `@bnana-phone/contracts` (the contract with `bnana-phone-data`, from [bnana-phone-sdk](https://github.com/fynnhaupt/bnana-phone-sdk))
 - Tooling: `eslint` (`typescript-eslint`), `prettier`, `husky`, `lint-staged`, Changesets
 
 Tests: Vitest, which runs the compiled script in Lua 5.4 through `wasmoon`.
@@ -21,7 +21,7 @@ Tests: Vitest, which runs the compiled script in Lua 5.4 through `wasmoon`.
   - `main.ts` — the entry, only starts the features
   - `<feature>/` — one folder per feature, such as `notice/`, with its `index.ts`
   - `lib/` — helpers that belong to no feature; only when there are any
-  - `types/` — declaration files; only when there are any
+  - `types/` — declaration files: `exports.d.ts` has the exports of `bnana-phone-data`
 - `tests/lua/` — tests of the script, with a fake game; not in `src/server`, where TSTL would compile them into the bundle
 - `scripts/` — Node helpers: `clean.ts` removes `dist/`, `pack.ts` copies `dist/`, `resource.toml`, README, changelog and license into `build/`, `version.ts` copies the version of `package.json` into `resource.toml`, `hot-reload.ts` restarts the resource on the local server
 - `resource.toml` — the resource manifest; see https://americasm.tech/docs#manifest
@@ -55,6 +55,7 @@ A Husky pre-commit hook runs lint-staged: ESLint with fixes and Prettier on stag
 ### The adapter
 
 - It only talks to `bnana-phone-data`, never to `bnana-phone-core`.
+- Its types come from `@bnana-phone/contracts`; never write them again here. That package has only types, so use `import type`. The contract is a draft, and `bnana-phone-data` doesn't have the exports yet.
 - The `characterId` of a character never changes. All data belongs to it, never to `source`.
 - Money is only held by the framework of a server. An action that moves it gets a `requestId`: save it together with the booking, and answer a known one with the result of the first time.
 

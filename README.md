@@ -9,7 +9,7 @@ This repository is two things:
 - **A demo adapter**, to try the phone without a framework. It is not for a server with players: its characters are not those of a framework, so whoever changes to a real adapter later starts with empty phones.
 - **A template** for the adapter of your own server, such as `bnana-phone-adapter-my-framework`.
 
-You write the server script in TypeScript, and [TypeScriptToLua](https://typescripttolua.github.io) compiles it to Lua. The types of AmericasM come from [`@americasm-sdk/tstl-types`](https://www.npmjs.com/package/@americasm-sdk/tstl-types).
+You write the server script in TypeScript, and [TypeScriptToLua](https://typescripttolua.github.io) compiles it to Lua. The types of AmericasM come from [`@americasm-sdk/tstl-types`](https://www.npmjs.com/package/@americasm-sdk/tstl-types), and those of the phone from `@bnana-phone/contracts` in the [Bnana Phone SDK](https://github.com/fynnhaupt/bnana-phone-sdk).
 
 > **Status: only the setup.** The resource builds, starts, and prints that it is a demo. It provides nothing yet, as the parts of the phone it talks to are not built either. All that this page says about domains is the plan, and it can still change.
 
@@ -42,6 +42,12 @@ A domain is one part of the data. An adapter will provide these:
 | `vehicles` | Vehicles, where they are, impound                        | The phone works, and Garage is hidden                                       |
 
 So leave out what your server doesn't have. Everything else, such as contacts, messages and notes, is saved by `bnana-phone-data`, and an adapter can't provide it.
+
+### The types
+
+`@bnana-phone/contracts` describes what goes back and forth between `bnana-phone-data` and an adapter: `IdentityProvider` for `identity`, and `Provider<'bank'>` and so on for the other domains. `src/server/types/exports.d.ts` tells the script which exports `bnana-phone-data` is going to have for it.
+
+They are only types, and a draft: they let your editor and the build check your code, but there is nothing behind them on a server yet.
 
 ### The `characterId` must never change
 
@@ -81,7 +87,7 @@ These files still name the demo. Change them for your adapter:
 | `src/server/notice/index.ts` and `tests/lua/notice.test.ts` | The text that is printed at the start, which says that this is a demo                                |
 | `README.md` and `AGENTS.md`                                 | Describe your adapter instead of the demo                                                            |
 
-`dependencies` in `resource.toml` stays `bnana-phone-data`, unless your server runs a copy of it under another name. Add the resource of your framework there.
+`dependencies` in `resource.toml` stays `bnana-phone-data`, unless your server runs a copy of it under another name. Then change that name in `src/server/types/exports.d.ts` too. Add the resource of your framework there.
 
 If the template came with a `CHANGELOG.md`, delete it, so your changelog starts with your first release. `LICENSE` is the one of the template: keep its notice if you pass your adapter on.
 
