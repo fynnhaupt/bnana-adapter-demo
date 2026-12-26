@@ -81,7 +81,7 @@ These files still name the demo. Change them for your adapter:
 
 | File                                                        | What to change                                                                                       |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `resource.toml`                                             | `name` and `author` of your resource; the version is set on each release                             |
+| `resource.toml`                                             | `name`, `author` and `description` of your resource; the version is set on each release              |
 | `package.json`                                              | `name`, the same as in `resource.toml`, `description` and `repository.url`; set `version` to `0.0.0` |
 | `.changeset/config.json`                                    | `repo` in the `changelog` entry, as `owner/repository`, so changelog links work                      |
 | `src/server/notice/index.ts` and `tests/lua/notice.test.ts` | The text that is printed at the start, which says that this is a demo                                |
