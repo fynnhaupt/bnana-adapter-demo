@@ -11,6 +11,7 @@ export const BRING_FEE = 150;
 const AHEAD = 5; // m
 /** So long the server has to make the vehicle. It takes a tick or two. */
 const PATIENCE = 1000; // ms
+const LOOK_EVERY = 40; // ms
 
 const onTheWay = new Set<OwnedVehicle>();
 
@@ -34,15 +35,12 @@ function spawn(this: void, source: number, { model, vehicle }: OwnedVehicle): nu
   );
   // 0 if there is too much to do. The server can also refuse it a moment later.
   if (netId === 0) return undefined;
-  const until = GetGameTimer() + PATIENCE;
-  while (GetSpawnedVehicleState(netId) === undefined) {
-    if (GetGameTimer() >= until) {
-      DeleteServerVehicle(netId);
-      return undefined;
-    }
-    Wait(0);
+  for (let waited = 0; waited < PATIENCE; waited += LOOK_EVERY) {
+    if (GetSpawnedVehicleState(netId) !== undefined) return netId;
+    Wait(LOOK_EVERY);
   }
-  return netId;
+  DeleteServerVehicle(netId);
+  return undefined;
 }
 
 export const bringHere: ActionHandler<VehiclesDomain['actions']['bringHere']> = (

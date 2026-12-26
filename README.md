@@ -91,13 +91,13 @@ The finished resource is in `build/`. Put it into the `resources` folder of your
 
 These commands stand for what a framework would do by itself. They only work in the console of the server, not in the chat. `<player id>` is the id of a player who is on the server.
 
-| Command                                 | What happens                                                        |
-| --------------------------------------- | ------------------------------------------------------------------- |
-| `demo_bill <player id> <amount> [text]` | The player gets a bill                                              |
-| `demo_paycheck <player id> <amount>`    | The player gets money                                               |
-| `demo_duty <service> <on\|off>`         | `police`, `ambulance`, `mechanic` or `taxi` goes on or off duty     |
-| `demo_mail <player id>`                 | The player gets a mail, through the export for any other resource   |
-| `demo_park <player id>`                 | The vehicles of the player that are outside go back into the garage |
+| Command                                 | What happens                                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `demo_bill <player id> <amount> [text]` | The player gets a bill                                                                                        |
+| `demo_paycheck <player id> <amount>`    | The player gets money                                                                                         |
+| `demo_duty <service> <on\|off>`         | `police`, `ambulance`, `mechanic` or `taxi` goes on or off duty                                               |
+| `demo_mail <player id>`                 | The player gets a mail, through the export for any other resource. It fails until `bnana-phone-data` has mail |
+| `demo_park <player id>`                 | The vehicles of the player that are outside go back into the garage                                           |
 
 ## Connecting your framework
 

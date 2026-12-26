@@ -60,10 +60,6 @@ function os.time()
   return START + now // 1000
 end
 
-function GetGameTimer()
-  return now
-end
-
 function CreateThread(run)
   threads[#threads + 1] = { routine = coroutine.create(run), at = now }
 end
