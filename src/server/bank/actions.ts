@@ -48,7 +48,14 @@ export const payBill: Handler<'payBill'> = (player, { billId }, requestId) =>
     const { number, reason, amount } = bill;
     return {
       ok: true,
-      data: book(characterId, { kind: 'bill', number, title: reason, amount: -amount, requestId })
+      data: book(characterId, {
+        kind: 'bill',
+        number,
+        title: 'Bill',
+        note: reason,
+        amount: -amount,
+        requestId
+      })
     };
   });
 

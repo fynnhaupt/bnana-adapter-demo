@@ -127,7 +127,10 @@ test('pays a bill once', async () => {
 
   expect(first).toMatchObject({
     ok: true,
-    data: { balance: START - amount, activity: { kind: 'bill', title: reason, amount: -amount } }
+    data: {
+      balance: START - amount,
+      activity: { kind: 'bill', title: 'Bill', note: reason, amount: -amount }
+    }
   });
   expect(server.begin(1, 'bank', 'payBill', { billId }, 'bill-1')()).toEqual(first);
   expect(server.begin(1, 'bank', 'payBill', { billId }, 'bill-2')()).toEqual({
