@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@americasm-sdk/tstl-types": "^1.0.0",
-    "@bnana-phone/contracts": "0.1.0-rc.0",
+    "@bnana-phone/contracts": "github:fynnhaupt/bnana-phone-sdk#ea31ac0d39e79c98ea5d6736fbf2a11a0cad0da3&path:packages/contracts",
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.2.0",
     "@eslint/js": "^10.0.1",

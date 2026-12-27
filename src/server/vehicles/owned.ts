@@ -1,7 +1,7 @@
 // Who has which vehicles, only in memory: they start anew with the resource. A framework saves them instead.
 
 import type { Vehicle } from '@bnana-phone/contracts';
-import { hoursAgo } from '../lib/values';
+import { getNow, hoursAgo } from '../lib/values';
 import { getPlace } from '../world';
 
 export interface OwnedVehicle {
@@ -71,7 +71,12 @@ function createGarage(this: void): Garage {
           since: hoursAgo(9),
           fuel: 35,
           condition: 'Good',
-          impound: { reason: 'Parked in a driveway', fee: 300, readyAt: hoursAgo(-1) }
+          impound: {
+            reason: 'Parked in a driveway',
+            fee: 300,
+            // Soon, so that both can be tried: that it is too early, and paying.
+            readyAt: getNow() + 5 * 60_000
+          }
         }
       }
     ]

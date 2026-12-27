@@ -6,6 +6,7 @@ import { onConsole, toCount } from '../lib/console';
 import { getData, onDataStart } from '../lib/data';
 import { BRING_FEE, bringHere } from './bring';
 import { checkDriving } from './driving';
+import { payImpound } from './impound';
 import { getGarage } from './owned';
 import { park, parkVanished } from './park';
 import { startRoom } from './room';
@@ -16,9 +17,14 @@ const vehicles: Provider<'vehicles'> = {
   contract: 1,
   load: ({ characterId }) => {
     const { owned, drivingId } = getGarage(characterId);
-    return { vehicles: owned.map(({ vehicle }) => vehicle), drivingId, bringFee: BRING_FEE };
+    return {
+      vehicles: owned.map(({ vehicle }) => vehicle),
+      drivingId,
+      bringFee: BRING_FEE,
+      canPayImpound: true
+    };
   },
-  actions: { bringHere }
+  actions: { bringHere, payImpound }
 };
 
 export function startVehicles(this: void): void {

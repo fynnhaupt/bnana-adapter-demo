@@ -202,3 +202,71 @@ test('does not take a vehicle for gone that is still being made', async () => {
   expect(server.pushed.map(({ event }) => event)).toEqual(['booked']);
   expect(server.vehicles).toHaveLength(1);
 });
+
+const payImpound = (server: Server, vehicleId: string, requestId?: string) =>
+  server.begin(1, 'vehicles', 'payImpound', { vehicleId }, requestId);
+
+const IMPOUND_FEE = 300;
+/** Until the impounded vehicle can be picked up. */
+const READY_IN = 5 * 60_000;
+
+test('releases an impounded vehicle into the garage for its fee', async () => {
+  const server = await startWithAda();
+  expect(server.load(1, 'vehicles').canPayImpound).toBe(true);
+  server.skip(READY_IN);
+  const answer = payImpound(server, 'off-roader', 'impound-1')();
+
+  expect(answer).toMatchObject({
+    ok: true,
+    data: { vehicle: { id: 'off-roader', state: 'garage', spot: { name: 'Harbor lot' } } }
+  });
+  expect(answer.ok && answer.data.vehicle.impound).toBeUndefined();
+  expect(server.pushed).toMatchObject([
+    {
+      domain: 'bank',
+      target: 1,
+      event: 'booked',
+      data: {
+        balance: MONEY - IMPOUND_FEE,
+        activity: { kind: 'purchase', amount: -IMPOUND_FEE, requestId: 'impound-1' }
+      }
+    }
+  ]);
+  expect(bring(server, 'off-roader')()).toMatchObject({ ok: true });
+});
+
+test('takes the fee of the impound lot once for the same request', async () => {
+  const server = await startWithAda();
+  server.load(1, 'vehicles');
+  server.skip(READY_IN);
+  const first = payImpound(server, 'off-roader', 'impound-1')();
+
+  expect(payImpound(server, 'off-roader', 'impound-1')()).toEqual(first);
+  expect(payImpound(server, 'off-roader', 'impound-2')()).toEqual({
+    ok: false,
+    error: 'not-impounded'
+  });
+  expect(getMoney(server)).toBe(MONEY - IMPOUND_FEE);
+});
+
+test('releases nothing before it is ready, without the money, or that is not impounded', async () => {
+  const server = await startWithAda();
+  expect(payImpound(server, 'off-roader')()).toEqual({ ok: false, error: 'not-ready' });
+  server.skip(READY_IN);
+  for (const id of ['dirt-bike', 'spaceship']) {
+    expect(payImpound(server, id)()).toEqual({ ok: false, error: 'not-impounded' });
+  }
+  expect(getMoney(server)).toBe(MONEY);
+
+  server.connect(2, 'Ben');
+  const { number } = server.identify(2)!;
+  const amount = MONEY - IMPOUND_FEE + 1;
+  server.begin(1, 'bank', 'sendMoney', { number, amount })();
+  expect(payImpound(server, 'off-roader')()).toEqual({ ok: false, error: 'not-enough-money' });
+  expect(getMoney(server)).toBe(IMPOUND_FEE - 1);
+  expect(server.load(1, 'vehicles').vehicles).toMatchObject([
+    {},
+    {},
+    { id: 'off-roader', state: 'impounded', impound: { fee: IMPOUND_FEE } }
+  ]);
+});

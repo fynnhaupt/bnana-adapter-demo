@@ -27,6 +27,7 @@ interface Settings {
   vehicleTakes: number;
   room: 'free' | 'none' | 'far' | 'silent';
   pushFails: boolean;
+  stoppedVehicle: number;
 }
 
 interface Outcome {
@@ -44,6 +45,7 @@ type Fake = {
   setPlayer: (id: number, name: string, value: unknown) => void;
   setWorld: (world: World) => void;
   set: (name: string, value: unknown) => void;
+  setConvar: (name: string, value: string) => void;
   moveVehicle: (netId: number, x: number, y: number, z: number) => void;
   removeVehicle: (netId: number) => void;
   stopData: () => void;
@@ -151,6 +153,7 @@ export async function startServer() {
     setPosition: (id: number, x?: number) => fake.setPlayer(id, 'x', x),
     setWorld: (world: World) => fake.setWorld(world),
     set: <Name extends keyof Settings>(name: Name, value: Settings[Name]) => fake.set(name, value),
+    setConvar: (name: string, value: string) => fake.setConvar(name, value),
     moveVehicle: fake.moveVehicle,
     removeVehicle: (netId: number) => fake.removeVehicle(netId),
 

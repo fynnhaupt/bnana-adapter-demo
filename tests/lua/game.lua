@@ -33,8 +33,11 @@ local settings = {
   -- What the game of a player answers about free room: `free` is 5 m ahead, `none`, `far` is too far away,
   -- and `silent` is no answer.
   room = 'free',
-  pushFails = false
+  pushFails = false,
+  -- The net id of a vehicle whose engine a script has turned off.
+  stoppedVehicle = nil
 }
+local convars = {}
 
 -- What the tests look at.
 local printed = {}
@@ -59,8 +62,10 @@ end
 --------------------------------------------------------------------------------
 -- Time
 
-function os.time()
-  return START + now // 1000
+local toTime = os.time
+
+function os.time(date)
+  return date and toTime(date) or START + now // 1000
 end
 
 function CreateThread(run)
@@ -89,7 +94,7 @@ local function runThreads()
 end
 
 --------------------------------------------------------------------------------
--- Events and commands
+-- Events, commands and convars
 
 function AddEventHandler(name, handler)
   handlers[name] = handlers[name] or {}
@@ -139,8 +144,20 @@ function RegisterCommand(name, handler)
   commands[name] = handler
 end
 
+function GetConvar(name, default)
+  return convars[name] or default
+end
+
 --------------------------------------------------------------------------------
 -- Players and the world
+
+function GetPlayers()
+  local ids = {}
+  for id in pairs(players) do
+    ids[#ids + 1] = tostring(id)
+  end
+  return ids
+end
 
 function GetPlayerIdentifierByType(id, kind)
   local player = players[id]
@@ -201,6 +218,11 @@ function GetSpawnedVehicleState(netId)
   if vehicle ~= nil and vehicle.readyAt ~= nil and vehicle.readyAt <= now then
     return { pos = vehicle.pos, bucket = vehicle.options.routing_bucket, seats = {} }
   end
+end
+
+--- Any vehicle of the city has one, also those that no script made.
+function GetVehicleState(netId)
+  return { engine_on = netId ~= settings.stoppedVehicle, occupants = {} }
 end
 
 function DeleteServerVehicle(netId)
@@ -356,6 +378,10 @@ end
 
 function fake.set(name, value)
   settings[name] = value
+end
+
+function fake.setConvar(name, value)
+  convars[name] = value
 end
 
 function fake.moveVehicle(netId, x, y, z)

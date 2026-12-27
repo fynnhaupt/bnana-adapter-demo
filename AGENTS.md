@@ -62,7 +62,7 @@ A Husky pre-commit hook runs lint-staged: ESLint with fixes and Prettier on stag
 - The `characterId` of a character never changes. All data belongs to it, never to `source`.
 - Money is only held by the framework of a server. An action that moves it gets a `requestId`: save it together with the booking, and answer a known one with the result of the first time. The demo does it in memory, with `answerOnce`: put every action that changes something into it.
 - Whatever waits, such as an export of another resource, `Wait` or a database, lets other requests in between. So check and book without a wait in between, or check again after it.
-- An action that takes money in another domain than `bank`, such as `bringHere`, does it with `pay` of `bank/`, which also sends `booked`.
+- An action that takes money in another domain than `bank`, such as `bringHere` or `payImpound`, does it with `pay` of `bank/`, which also sends `booked`.
 - Commands to try something out go through `onConsole`, which refuses players, and are named `demo_…`.
 
 ### Script
