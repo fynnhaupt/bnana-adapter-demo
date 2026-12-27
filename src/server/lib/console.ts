@@ -13,11 +13,21 @@ export function onConsole(
   });
 }
 
+/** A whole number from `min` to `max`. */
+export function toWhole(
+  this: void,
+  text: string | undefined,
+  min: number,
+  max: number
+): number | undefined {
+  const count = tonumber(text ?? '');
+  if (count === undefined || count < min || count > max || count % 1 !== 0) return undefined;
+  return count;
+}
+
 const MAX_COUNT = 999_999_999;
 
 /** A whole number from 1 to `MAX_COUNT`. */
 export function toCount(this: void, text: string | undefined): number | undefined {
-  const count = tonumber(text ?? '');
-  if (count === undefined || count < 1 || count > MAX_COUNT || count % 1 !== 0) return undefined;
-  return count;
+  return toWhole(text, 1, MAX_COUNT);
 }
