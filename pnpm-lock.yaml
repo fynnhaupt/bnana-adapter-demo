@@ -189,8 +189,8 @@ importers:
         specifier: ^1.0.0
         version: 1.0.0(@typescript-to-lua/language-extensions@1.19.0)
       '@bnana-phone/contracts':
-        specifier: 0.1.0-rc.1
-        version: 0.1.0-rc.1
+        specifier: 0.1.0-rc.2
+        version: 0.1.0-rc.2
       '@changesets/changelog-github':
         specifier: ^2.0.1
         version: 2.0.1
@@ -244,8 +244,8 @@ packages:
     peerDependencies:
       '@typescript-to-lua/language-extensions': ^1.19.0
 
-  '@bnana-phone/contracts@0.1.0-rc.1':
-    resolution: {integrity: sha512-Ty0SfL2LwzQIzhfzg67bsrozfHO9dE42B2jLLDL8BFDfzgQnd+ek30zVxGFkwR1FR0W/AECcQkCm1nbnvbkd/g==}
+  '@bnana-phone/contracts@0.1.0-rc.2':
+    resolution: {integrity: sha512-jOhp99vUk9ViN/wzckyyT5rXBmRGULc+Cj5KUGHno8eHSu0mqjL6wX0Raylaos5xFutBG7dKhv4haA1dvaR1og==}
 
   '@cacheable/memory@2.2.0':
     resolution: {integrity: sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ==}
@@ -1349,7 +1349,7 @@ snapshots:
     dependencies:
       '@typescript-to-lua/language-extensions': 1.19.0
 
-  '@bnana-phone/contracts@0.1.0-rc.1': {}
+  '@bnana-phone/contracts@0.1.0-rc.2': {}
 
   '@cacheable/memory@2.2.0':
     dependencies:
