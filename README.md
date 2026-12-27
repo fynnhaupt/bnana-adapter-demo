@@ -11,7 +11,7 @@ This repository is two things:
 
 You write the server script in TypeScript, and [TypeScriptToLua](https://typescripttolua.github.io) compiles it to Lua. The types of AmericasM come from [`@americasm-sdk/tstl-types`](https://www.npmjs.com/package/@americasm-sdk/tstl-types), and those of the phone from `@bnana-phone/contracts` in the [Bnana Phone SDK](https://github.com/fynnhaupt/bnana-phone-sdk).
 
-> **Status: built, but not tried in the game yet.** The adapter provides all five domains. `bnana-phone-core` and `bnana-phone-data` are still being built, so not everything it offers shows on the phone yet, and the contract between them can still change.
+> **Status: built.** The adapter provides all five domains. It works with the release candidates `0.1.0-rc.0` of `bnana-phone-core` and `bnana-phone-data`, and the contract between them can still change. What has not been tried in the game yet is in [docs/not-working-yet.md](https://github.com/fynnhaupt/bnana-phone-core/blob/main/docs/not-working-yet.md) of core.
 
 ## How an adapter fits in
 
