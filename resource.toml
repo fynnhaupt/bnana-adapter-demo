@@ -6,7 +6,8 @@ name = "bnana-phone-adapter-demo"
 version = "0.1.0"
 author = "Fynn Haupt <fynn.haupt2@gmail.com>"
 description = "A demo adapter for the Bnana Phone"
-dependencies = ["bnana-phone-data"]
+# `SetWeatherPlan` and `GetWeatherForecast` came with 6.5.0 of AmericasM.
+dependencies = ["bnana-phone-data", "/server:6.5.0"]
 
 [capabilities]
 # To put a vehicle into the world with "Bring it here".
