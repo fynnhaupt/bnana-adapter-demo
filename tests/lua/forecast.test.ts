@@ -156,7 +156,7 @@ test('ends the plan with demo_weather off and keeps the weather', async () => {
 
 test('says that the plan waits while the clock is frozen', async () => {
   const server = await startServer();
-  server.setWorld({ ...CLOCK, isFrozen: true });
+  server.setWorld({ ...CLOCK, isFrozen: true, weather: 'CLEAR' });
   server.advance(5000);
   server.command('demo_weather');
 
