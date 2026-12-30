@@ -45,17 +45,23 @@ So leave out what your server doesn't have. Everything else, such as contacts, m
 
 ### What the demo has
 
-| Domain     | In the demo                                                                                                                                                                                                                           | Its folder             |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `identity` | One character for each account, with the name of the player. The number comes from `bnana-phone-data`                                                                                                                                 | `src/server/identity/` |
-| `config`   | Four services, four sites, three apps in the App Store (only their entries) and some defaults                                                                                                                                         | `src/server/config/`   |
-| `world`    | The clock and the weather of the server, and a few places. There is no forecast, as the server only knows the weather of now. The next restart, if you [set its times](#the-next-restart), and a battery and a signal for each player | `src/server/world/`    |
-| `bank`     | Money, bills and activity for each character. Payments go to other characters, also to those who aren't on the server                                                                                                                 | `src/server/bank/`     |
-| `vehicles` | Three vehicles for each character. "Bring it here" takes $150 and puts the vehicle where there is room near the player. One is impounded: five minutes after the phone first asked for the vehicles, $300 release it into the garage  | `src/server/vehicles/` |
+| Domain     | In the demo                                                                                                                                                                                                                                  | Its folder             |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `identity` | One character for each account, with the name of the player. The number comes from `bnana-phone-data`                                                                                                                                        | `src/server/identity/` |
+| `config`   | Four services, four sites, three apps in the App Store (only their entries) and some defaults                                                                                                                                                | `src/server/config/`   |
+| `world`    | The clock and the weather of the server, with a forecast if the server has [a plan for its weather](#the-weather), and a few places. The next restart, if you [set its times](#the-next-restart), and a battery and a signal for each player | `src/server/world/`    |
+| `bank`     | Money, bills and activity for each character. Payments go to other characters, also to those who aren't on the server                                                                                                                        | `src/server/bank/`     |
+| `vehicles` | Three vehicles for each character. "Bring it here" takes $150 and puts the vehicle where there is room near the player. One is impounded: five minutes after the phone first asked for the vehicles, $300 release it into the garage         | `src/server/vehicles/` |
 
 Money and vehicles are only in memory: they start anew when the resource or the server restarts. The bank keeps the last 300 entries of each character. A vehicle that disappears from the world is back in the garage.
 
 The battery and the signal are only for show. The battery loses one percent in two minutes while the player is on the server, and is charged in a running vehicle. AmericasM counts an engine as running unless a script turned it off. The signal gets worse far away from the places in `world`.
+
+### The weather
+
+The phones show the weather of the server. If a script plans it with `SetWeatherPlan` of AmericasM, they also get what comes next as the forecast, and warn 10 minutes before a storm. `demo_weather` sets such a plan to try it. The adapter doesn't change the weather by itself.
+
+The plan counts in hours of the game, and one takes two minutes. While the clock of the server is frozen, the plan stands still, so the phones only know the weather of now.
 
 ### The next restart
 
@@ -97,20 +103,21 @@ Requires [Node.js](https://nodejs.org) 26 and [pnpm](https://pnpm.io).
    pnpm build
    ```
 
-The finished resource is in `build/`. Put it into the `resources` folder of your server, in a folder named like the resource. It only starts together with `bnana-phone-data`.
+The finished resource is in `build/`. It needs AmericasM 6.5.0 or newer. Put it into the `resources` folder of your server, in a folder named like the resource. It only starts together with `bnana-phone-data`.
 
 ### Trying things out
 
 These commands stand for what a framework would do by itself. They only work in the console of the server, not in the chat. `<player id>` is the id of a player who is on the server.
 
-| Command                                     | What happens                                                                                                                                      |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `demo_bill <player id> <amount> [text]`     | The player gets a bill                                                                                                                            |
-| `demo_paycheck <player id> <amount>`        | The player gets money                                                                                                                             |
-| `demo_duty <service> <on\|off>`             | `police`, `ambulance`, `mechanic` or `taxi` goes on or off duty                                                                                   |
-| `demo_mail <player id>`                     | The player gets a mail, through the export for any other resource. It fails until `bnana-phone-data` has mail                                     |
-| `demo_park <player id>`                     | The vehicles of the player that are outside go back into the garage                                                                               |
-| `demo_phone <player id> <battery> <signal>` | The phone shows this battery, 0 to 100, and this signal, 0 to 4. The battery goes on from there, and the signal stays until the resource restarts |
+| Command                                     | What happens                                                                                                                                                                                                             |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `demo_bill <player id> <amount> [text]`     | The player gets a bill                                                                                                                                                                                                   |
+| `demo_paycheck <player id> <amount>`        | The player gets money                                                                                                                                                                                                    |
+| `demo_duty <service> <on\|off>`             | `police`, `ambulance`, `mechanic` or `taxi` goes on or off duty                                                                                                                                                          |
+| `demo_mail <player id>`                     | The player gets a mail, through the export for any other resource. It fails until `bnana-phone-data` has mail                                                                                                            |
+| `demo_park <player id>`                     | The vehicles of the player that are outside go back into the garage                                                                                                                                                      |
+| `demo_phone <player id> <battery> <signal>` | The phone shows this battery, 0 to 100, and this signal, 0 to 4. The battery goes on from there, and the signal stays until the resource restarts                                                                        |
+| `demo_weather [off]`                        | Plans the weather for all players: sunny at once, clouds after 2 minutes, a storm after 13, which the phones warn of 10 minutes before, rain after 17 and sun after 21. `off` ends the plan and keeps the weather of now |
 
 ## Connecting your framework
 
@@ -126,7 +133,7 @@ Go one domain at a time, and start the server in between. What you don't touch k
    - Save the `requestId` with the booking, in the same transaction, and answer a known one with the result of the first time. The phone sends it again if it got no answer, and nobody should pay twice. Keep it as long as the booking: `lib/once.ts` forgets it after ten minutes, and with each restart.
    - When money moves elsewhere, such as with a paycheck, a shop or an ATM, call `tell(characterId, 'bank', 'booked', …)`, and `billReceived` or `billGone` for bills. `commands.ts` shows both.
 4. **`vehicles`**: replace `owned.ts` with the vehicles of your framework, and what puts one into the world in `bring.ts`. It must take the fee and bring the vehicle, or do neither. The same goes for the fee and the release in `impound.ts`. If your players pay elsewhere, leave out `canPayImpound` and `payImpound`: then the phone only shows the fee. Tell the phone about changes with `vehicleChanged`, `vehicleGone` and `drivingChanged`.
-5. **`world`**: put your places into `places.ts`. The clock and the weather follow the server by themselves. If a resource of yours plans the weather, send its plan as the forecast. If one restarts the server, take the time from it in `restart.ts`. `device.ts` makes up the battery and the signal: replace it if you have a resource for them, or leave `device` out of the snapshot.
+5. **`world`**: put your places into `places.ts`. The clock and the weather follow the server by themselves. So does the forecast, if a resource of yours plans the weather with `SetWeatherPlan`. If it changes the weather by itself, build its plan into `getPlan` of `weather.ts`. If one restarts the server, take the time from it in `restart.ts`. `device.ts` makes up the battery and the signal: replace it if you have a resource for them, or leave `device` out of the snapshot.
 6. **`config`**: your services, sites and defaults. Call `setDuty` when somebody goes on or off duty.
 7. **Take out the rest**: the notice, the `demo_` commands and `src/server/mail/`. For a domain that your server doesn't have, delete its folder and its line in `main.ts`. The fees in `vehicles/bring.ts` and `vehicles/impound.ts` go through `bank`, and the garage in `owned.ts` from `world`.
 
@@ -147,7 +154,7 @@ These files still belong to the demo. Change them for your adapter:
 
 In `resource.toml`, add the resource of your framework to `dependencies`, so that it starts before your adapter. To have calls of its exports type-checked, declare them in `src/server/types/exports.d.ts`.
 
-Keep `bnana-phone-data` in `dependencies`. If your server runs a copy of it under another name, use that name there, in `src/server/types/exports.d.ts` and in `src/server/lib/data.ts`. `resource.toml` also asks for `entity_spawn`, which is only for vehicles.
+Keep `/server:6.5.0` in `dependencies`, the version of AmericasM that the forecast needs, and `bnana-phone-data`. If your server runs a copy of `bnana-phone-data` under another name, use that name there, in `src/server/types/exports.d.ts` and in `src/server/lib/data.ts`. `resource.toml` also asks for `entity_spawn`, which is only for vehicles.
 
 Delete the `.md` files in `.changeset/`, except its `README.md`: they describe changes of the template under its name, and with an unknown name in them no release works. If the template came with a `CHANGELOG.md`, delete it, so your changelog starts with your first release. `LICENSE` is the one of the template: keep its notice if you pass your adapter on.
 

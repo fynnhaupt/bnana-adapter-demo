@@ -4,6 +4,7 @@
 import type { Provider } from '@bnana-phone/contracts';
 import { getData, onDataStart, tellAll } from '../lib/data';
 import { getClock, readClock } from './clock';
+import { startDemoPlan } from './demo-plan';
 import { loadDevice, startDevice } from './device';
 import { getPlaces } from './places';
 import { getRestart, readRestart } from './restart';
@@ -50,4 +51,5 @@ export function startWorld(this: void): void {
     }
   });
   startDevice();
+  startDemoPlan();
 }

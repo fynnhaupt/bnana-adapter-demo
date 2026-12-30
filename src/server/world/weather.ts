@@ -1,5 +1,6 @@
 import type { WeatherStep } from '@bnana-phone/contracts';
 import { getNow } from '../lib/values';
+import { getClock } from './clock';
 
 type Condition = WeatherStep['condition'];
 
@@ -38,8 +39,12 @@ const CONDITIONS: Record<string, Condition | undefined> = {
 };
 const SEASONS = ['_SP', '_SU', '_AU', '_W'];
 
-/** The weather now and since when. The server doesn't know what comes next. */
-let current: WeatherStep | undefined;
+const HOUR = 3_600_000; // ms
+/** So much the start of a step may differ from what the phones know, as `os.time` has only seconds. */
+const TOLERANCE = 10_000; // ms
+
+/** What the phones know: the weather now and since when, and what the server has planned after it. */
+let forecast: WeatherStep[] = [];
 
 function getCondition(this: void, name: string): Condition | undefined {
   const season = SEASONS.find((ending) => name.endsWith(ending));
@@ -48,16 +53,60 @@ function getCondition(this: void, name: string): Condition | undefined {
   return plain.startsWith('AM_THUNDER') ? 'storm' : CONDITIONS[plain];
 }
 
-/** Empty while the weather isn't known. */
-export function getForecast(this: void): WeatherStep[] {
-  return current === undefined ? [] : [current];
+/** The weather now, and what comes next if the server has a plan (`SetWeatherPlan`). */
+function getPlan(this: void): AmericasmWeatherForecastEntry[] {
+  // The plan goes by the clock of the city: while that stands still, nobody knows when the next step comes.
+  const speed = getClock()?.speed ?? 0;
+  const plan = GetWeatherForecast();
+  if (plan !== undefined) return speed > 0 ? plan : plan.slice(0, 1);
+  const weather = GetWorldWeather();
+  return weather === undefined ? [] : [{ weather, startsIn: 0 }];
 }
 
-/** Looks at the weather of the server. `true` if it has changed. */
+/** Since when it is like this. The phones know it already if it has lasted, or came as planned. */
+function getStart(this: void, condition: Condition, now: number): number {
+  const known = forecast.find(
+    (step) => step.condition === condition && step.startsAt <= now + TOLERANCE
+  );
+  return Math.min(known?.startsAt ?? now, now);
+}
+
+function buildForecast(this: void): WeatherStep[] {
+  const now = getNow();
+  const speed = getClock()?.speed ?? 0;
+  const steps: WeatherStep[] = [];
+  for (const { weather, startsIn } of getPlan()) {
+    const condition = getCondition(weather);
+    // Without this step, the one before would seem to last longer. So the forecast ends here.
+    if (condition === undefined) break;
+    if (steps.length === 0) {
+      steps.push({ startsAt: getStart(condition, now), condition });
+    } else if (steps[steps.length - 1].condition !== condition) {
+      steps.push({ startsAt: now + (startsIn * HOUR) / speed, condition });
+    }
+  }
+  return steps;
+}
+
+function looksSame(this: void, a: WeatherStep[], b: WeatherStep[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every(
+      ({ startsAt, condition }, index) =>
+        condition === b[index].condition && Math.abs(startsAt - b[index].startsAt) <= TOLERANCE
+    )
+  );
+}
+
+/** Empty while the weather isn't known, and only the weather now without a plan. */
+export function getForecast(this: void): WeatherStep[] {
+  return forecast;
+}
+
+/** Looks at the weather and the plan of the server, after `readClock`. `true` if the phones have to know. */
 export function readWeather(this: void): boolean {
-  const name = GetWorldWeather();
-  const condition = name === undefined ? undefined : getCondition(name);
-  if (condition === current?.condition) return false;
-  current = condition === undefined ? undefined : { startsAt: getNow(), condition };
+  const next = buildForecast();
+  if (looksSame(next, forecast)) return false;
+  forecast = next;
   return true;
 }

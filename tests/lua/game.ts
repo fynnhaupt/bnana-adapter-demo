@@ -22,11 +22,17 @@ interface World {
   weather?: string;
 }
 
+interface PlannedWeather {
+  weather: string;
+  hours: number;
+}
+
 interface Settings {
   findNumberTakes: number;
   vehicleTakes: number;
   room: 'free' | 'none' | 'far' | 'silent';
   pushFails: boolean;
+  controlsWeather: boolean;
   stoppedVehicle: number;
 }
 
@@ -44,6 +50,7 @@ type Fake = {
   disconnect: (id: number) => void;
   setPlayer: (id: number, name: string, value: unknown) => void;
   setWorld: (world: World) => void;
+  planWeather: (plan: PlannedWeather[]) => void;
   set: (name: string, value: unknown) => void;
   setConvar: (name: string, value: string) => void;
   moveVehicle: (netId: number, x: number, y: number, z: number) => void;
@@ -152,6 +159,8 @@ export async function startServer() {
     },
     setPosition: (id: number, x?: number) => fake.setPlayer(id, 'x', x),
     setWorld: (world: World) => fake.setWorld(world),
+    /** From the next tick on. An empty plan ends the one that runs. */
+    planWeather: (plan: PlannedWeather[]) => fake.planWeather(plan),
     set: <Name extends keyof Settings>(name: Name, value: Settings[Name]) => fake.set(name, value),
     setConvar: (name: string, value: string) => fake.setConvar(name, value),
     moveVehicle: fake.moveVehicle,

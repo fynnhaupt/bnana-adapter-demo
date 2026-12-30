@@ -34,6 +34,8 @@ local settings = {
   -- and `silent` is no answer.
   room = 'free',
   pushFails = false,
+  -- Without it there is no forecast, not even the weather of now.
+  controlsWeather = true,
   -- The net id of a vehicle whose engine a script has turned off.
   stoppedVehicle = nil
 }
@@ -201,6 +203,92 @@ function GetWorldWeather()
   return world.weather
 end
 
+local GAME_SPEED = 30 -- game seconds in a second
+local MAX_PLAN_STEPS = 48
+local MAX_PLAN_HOURS = 168
+
+-- The running plan, whose first step is the weather of now, and the game seconds that one has left.
+local plan
+local planLeft = 0
+-- What a script has set. It counts from the next tick on.
+local newPlan
+
+local function setPlan(steps)
+  plan = steps[1] and steps
+  if plan then
+    planLeft = plan[1].hours * 3600
+    world.weather = plan[1].weather
+  end
+end
+
+function SetWeatherPlan(steps)
+  steps = steps or {}
+  -- An entry without the list around it must not end the plan.
+  if #steps > MAX_PLAN_STEPS or (#steps == 0 and next(steps) ~= nil) then
+    return false
+  end
+  local taken = {}
+  local total = 0
+  for index, step in ipairs(steps) do
+    local isFine = type(step.weather) == 'string'
+      and step.weather:find('^[%w_]+$')
+      and type(step.hours) == 'number'
+      and step.hours > 0
+    if not isFine then
+      return false
+    end
+    total = total + step.hours
+    taken[index] = { weather = step.weather:upper(), hours = step.hours }
+  end
+  if total > MAX_PLAN_HOURS then
+    return false
+  end
+  newPlan = taken
+  return true
+end
+
+local function runPlan(ms)
+  if plan and not world.isFrozen then
+    planLeft = planLeft - ms / 1000 * GAME_SPEED
+    while planLeft <= 0 and #plan > 1 do
+      table.remove(plan, 1)
+      planLeft = planLeft + plan[1].hours * 3600
+      world.weather = plan[1].weather
+    end
+    -- The last weather stays after its hours.
+    planLeft = math.max(planLeft, 0)
+  end
+  if newPlan then
+    setPlan(newPlan)
+    newPlan = nil
+  end
+end
+
+--- In hours, to the hundredth, as AmericasM rounds them.
+local function toHours(seconds)
+  return math.floor(seconds / 36 + 0.5) / 100
+end
+
+function GetWeatherForecast(...)
+  if select('#', ...) > 0 then
+    fail('The fake game only has the whole forecast')
+  end
+  if world.weather == nil or not settings.controlsWeather then
+    return nil
+  end
+  if plan == nil then
+    return { { weather = world.weather, startsIn = 0 } }
+  end
+  local list = {}
+  local start = 0
+  for index, step in ipairs(plan) do
+    local seconds = index == 1 and planLeft or step.hours * 3600
+    list[index] = { weather = step.weather, startsIn = toHours(start), hours = toHours(seconds) }
+    start = start + seconds
+  end
+  return list
+end
+
 function SpawnServerVehicle(model, x, y, z, heading, options)
   lastNetId = lastNetId + 1
   vehicles[lastNetId] = {
@@ -357,6 +445,7 @@ end
 
 function fake.tick(ms)
   now = now + ms
+  runPlan(ms)
   runThreads()
 end
 
@@ -372,8 +461,20 @@ function fake.setPlayer(id, name, value)
   players[id][name] = value
 end
 
+--- A weather in it ends the plan, as `SetWorldWeather` does.
 function fake.setWorld(state)
+  local weather = world.weather
   world = state
+  if state.weather then
+    plan = nil
+  else
+    world.weather = plan and weather
+  end
+end
+
+--- As when another script plans the weather.
+function fake.planWeather(steps)
+  assert(SetWeatherPlan(steps), 'AmericasM would not take this plan')
 end
 
 function fake.set(name, value)
