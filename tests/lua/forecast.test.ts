@@ -124,16 +124,6 @@ test('takes the weather of now when the server gives no forecast', async () => {
   expect(getConditions(server.load(1, 'world').forecast)).toEqual(['rain']);
 });
 
-test('ends the forecast at a weather that the phone does not know', async () => {
-  const server = await startWithPlan([
-    { weather: 'CLEAR', hours: 1 },
-    { weather: 'FROGS', hours: 1 },
-    { weather: 'RAIN', hours: 1 }
-  ]);
-
-  expect(getConditions(server.load(1, 'world').forecast)).toEqual(['sunny']);
-});
-
 test('plans a storm with demo_weather, which the phones can warn of', async () => {
   const server = await startServer();
   server.connect(1, 'Ada');
@@ -171,6 +161,16 @@ test('says that the plan waits while the clock is frozen', async () => {
   server.command('demo_weather');
 
   expect(server.printed.at(-1)).toContain('stands still');
+});
+
+test('says that nobody sees the plan if the server has no control of the weather', async () => {
+  const server = await startServer();
+  server.set('controlsWeather', false);
+  server.setWorld({ ...CLOCK, weather: 'RAIN' });
+  server.advance(5000);
+  server.command('demo_weather');
+
+  expect(server.printed.at(-1)).toContain('nobody sees it');
 });
 
 test('takes demo_weather only from the console, and nothing else than off', async () => {

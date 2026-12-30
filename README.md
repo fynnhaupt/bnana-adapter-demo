@@ -59,7 +59,7 @@ The battery and the signal are only for show. The battery loses one percent in t
 
 ### The weather
 
-The phones show the weather of the server. If a script plans it with `SetWeatherPlan` of AmericasM, they also get what comes next as the forecast, and warn 10 minutes before a storm. `demo_weather` sets such a plan to try it. The adapter doesn't change the weather by itself.
+The phones show the weather of the server. If a script plans it with `SetWeatherPlan` of AmericasM, they also get what comes next as the forecast, and warn 10 minutes before a storm. `demo_weather` sets such a plan to try it. Wait until its storm is over before you try it again, as a phone warns only once of storms that are less than 10 minutes apart. The adapter doesn't change the weather by itself.
 
 The plan counts in hours of the game, and one takes two minutes. While the clock of the server is frozen, the plan stands still, so the phones only know the weather of now.
 

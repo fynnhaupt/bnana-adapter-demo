@@ -19,6 +19,9 @@ export function startDemoPlan(this: void): void {
     const isOn = state === undefined;
     if (!SetWeatherPlan(isOn ? PLAN : undefined)) return 'The server did not take the plan.';
     if (!isOn) return 'The plan for the weather has ended. The weather stays as it is.';
+    if (GetWeatherForecast() === undefined) {
+      return 'The weather has a plan, but the server has no control of the weather, so nobody sees it.';
+    }
     if (getClock()?.speed === 0) {
       return 'The weather has a plan, but it waits, as the clock of the server stands still.';
     }

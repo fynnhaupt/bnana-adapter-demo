@@ -203,6 +203,21 @@ function GetWorldWeather()
   return world.weather
 end
 
+-- The names that `SetWorldWeather` takes. Those of the game can also have the ending of a season.
+local WEATHERS = {}
+for name in
+  ([[EXTRASUNNY CLEAR CLOUDS OVERCAST RAIN THUNDER CLEARING FOGGY SMOG SNOWLIGHT AM_CLEAR AM_SUNNY AM_MIXED
+  AM_CLOUDS AM_OVERCAST AM_DRIZZLE AM_SHOWER AM_RAIN AM_HEAVYRAIN AM_FOG AM_VERYFOGGY AM_PATCHYMIST AM_THUNDER
+  AM_THUNDER_STORM AM_THUNDER_LIGHTNING AM_TROPICAL_STORM AM_HURRICANE]]):gmatch('%S+')
+do
+  WEATHERS[name] = true
+  if name:find('^AM_') then
+    for _, season in ipairs({ '_SP', '_SU', '_AU', '_W' }) do
+      WEATHERS[name .. season] = true
+    end
+  end
+end
+
 local GAME_SPEED = 30 -- game seconds in a second
 local MAX_PLAN_STEPS = 48
 local MAX_PLAN_HOURS = 168
@@ -231,7 +246,7 @@ function SetWeatherPlan(steps)
   local total = 0
   for index, step in ipairs(steps) do
     local isFine = type(step.weather) == 'string'
-      and step.weather:find('^[%w_]+$')
+      and WEATHERS[step.weather:upper()]
       and type(step.hours) == 'number'
       and step.hours > 0
     if not isFine then

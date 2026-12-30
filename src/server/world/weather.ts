@@ -55,10 +55,8 @@ function getCondition(this: void, name: string): Condition | undefined {
 
 /** The weather now, and what comes next if the server has a plan (`SetWeatherPlan`). */
 function getPlan(this: void): AmericasmWeatherForecastEntry[] {
-  // The plan goes by the clock of the city: while that stands still, nobody knows when the next step comes.
-  const speed = getClock()?.speed ?? 0;
   const plan = GetWeatherForecast();
-  if (plan !== undefined) return speed > 0 ? plan : plan.slice(0, 1);
+  if (plan !== undefined) return plan;
   const weather = GetWorldWeather();
   return weather === undefined ? [] : [{ weather, startsIn: 0 }];
 }
@@ -81,6 +79,8 @@ function buildForecast(this: void): WeatherStep[] {
     if (condition === undefined) break;
     if (steps.length === 0) {
       steps.push({ startsAt: getStart(condition, now), condition });
+      // The plan goes by the clock of the city: while that stands still, nobody knows when the next step comes.
+      if (speed === 0) break;
     } else if (steps[steps.length - 1].condition !== condition) {
       steps.push({ startsAt: now + (startsIn * HOUR) / speed, condition });
     }
