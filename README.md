@@ -109,7 +109,7 @@ function load(this: void, source: number): Identity | undefined {
 }
 ```
 
-With an empty list nothing opens. The number belongs to the character and not to the phone, so return it either way.
+List every device that the character owns, as one that is left out doesn't open. With an empty list nothing opens. The number belongs to the character and not to the phone, so return it either way.
 
 `identity` is only asked again when you say so. So call `playerChanged` each time the player gets or loses the item, after the framework has booked it:
 
