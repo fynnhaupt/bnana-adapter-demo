@@ -1,4 +1,4 @@
-import type { CityClock } from '@bnana-phone/contracts';
+import type { CityClock } from '@bnana/contracts';
 import { getNow } from '../lib/values';
 
 /** A minute of the game takes two seconds. At another pace the phones are only put right again and again. */

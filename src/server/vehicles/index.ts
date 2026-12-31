@@ -1,6 +1,6 @@
 // The vehicles of a character and where they are. With a framework, `owned.ts` is what you replace.
 
-import type { Provider } from '@bnana-phone/contracts';
+import type { Provider } from '@bnana/contracts';
 import { getCharacterId } from '../identity';
 import { onConsole, toCount } from '../lib/console';
 import { getData, onDataStart } from '../lib/data';

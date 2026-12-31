@@ -1,7 +1,7 @@
 // The city: its clock and weather, which follow the server, its places and its next restart. And what the
 // status bar of each phone shows.
 
-import type { Provider } from '@bnana-phone/contracts';
+import type { Provider } from '@bnana/contracts';
 import { getData, onDataStart, tellAll } from '../lib/data';
 import { getClock, readClock } from './clock';
 import { startDemoPlan } from './demo-plan';

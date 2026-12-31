@@ -1,11 +1,11 @@
 {
-  "name": "bnana-phone-adapter-demo",
-  "description": "A demo adapter for the Bnana Phone for AmericasM, and the template for your own.",
+  "name": "bnana-adapter-demo",
+  "description": "A demo adapter for Bnana, which brings a phone to AmericasM servers, and the template for your own.",
   "version": "0.1.0",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/fynnhaupt/bnana-phone-adapter-demo"
+    "url": "https://github.com/fynnhaupt/bnana-adapter-demo"
   },
   "type": "module",
   "private": true,
@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@americasm-sdk/tstl-types": "^1.0.3",
-    "@bnana-phone/contracts": "0.1.0-rc.2",
+    "@bnana/contracts": "github:fynnhaupt/bnana-sdk#4d5f6bd9b46efd5f73c7aec765ebb333543a0b0f&path:/packages/contracts",
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.2.0",
     "@eslint/js": "^10.0.1",

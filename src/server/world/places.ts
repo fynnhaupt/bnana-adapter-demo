@@ -1,4 +1,4 @@
-import type { Place, WorldDomain } from '@bnana-phone/contracts';
+import type { Place, WorldDomain } from '@bnana/contracts';
 
 type WorldPlace = WorldDomain['snapshot']['places'][number];
 

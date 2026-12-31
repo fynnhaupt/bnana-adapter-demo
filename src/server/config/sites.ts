@@ -1,7 +1,7 @@
-import type { Site } from '@bnana-phone/contracts';
+import type { Site } from '@bnana/contracts';
 import { hoursAgo } from '../lib/values';
 
-// `placeId` is a place of `world`. `bnana-phone-data` gives characters numbers from 555-1000 on, so those below
+// `placeId` is a place of `world`. `bnana-data` gives characters numbers from 555-1000 on, so those below
 // are free for businesses.
 function createSites(this: void): Site[] {
   return [

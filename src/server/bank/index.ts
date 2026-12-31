@@ -1,7 +1,7 @@
 // Money and bills. With a framework, `accounts.ts` is what you replace: ask it for the balance, and let it
 // book.
 
-import type { Provider } from '@bnana-phone/contracts';
+import type { Provider } from '@bnana/contracts';
 import { getData, onDataStart, tell } from '../lib/data';
 import { book, getAccount, getActivity } from './accounts';
 import { loadActivity, payBill, refuseBill, sendMoney } from './actions';

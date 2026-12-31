@@ -1,5 +1,5 @@
 // Not a part of the adapter: it shows how any server script can write to a phone, with the public exports of
-// `bnana-phone-data`. A job or a shop does the same, and needs no adapter for it.
+// `bnana-data`. A job or a shop does the same, and needs no adapter for it.
 
 import { getCharacterId } from '../identity';
 import { onConsole, toCount } from '../lib/console';

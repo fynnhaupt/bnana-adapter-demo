@@ -1,4 +1,4 @@
-import type { CatalogueApp } from '@bnana-phone/contracts';
+import type { CatalogueApp } from '@bnana/contracts';
 
 /** The apps in the App Store. In this demo they are only entries there, without an app behind them. */
 export const CATALOGUE: CatalogueApp[] = [

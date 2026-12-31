@@ -34,7 +34,7 @@ export function findRoom(this: void, source: number): Room | undefined {
   const id = lastId;
   const question: Question = { source, hasAnswer: false };
   questions.set(id, question);
-  TriggerClientEvent('bnana-phone-adapter-demo:findRoom', source, id, heading);
+  TriggerClientEvent('bnana-adapter-demo:findRoom', source, id, heading);
   for (let waited = 0; waited < PATIENCE && !question.hasAnswer; waited += LOOK_EVERY) {
     Wait(LOOK_EVERY);
   }
@@ -43,8 +43,8 @@ export function findRoom(this: void, source: number): Room | undefined {
 }
 
 export function startRoom(this: void): void {
-  RegisterNetEvent('bnana-phone-adapter-demo:roomFound');
-  AddEventHandler('bnana-phone-adapter-demo:roomFound', (id, spotX, spotY, spotZ) => {
+  RegisterNetEvent('bnana-adapter-demo:roomFound');
+  AddEventHandler('bnana-adapter-demo:roomFound', (id, spotX, spotY, spotZ) => {
     const question = questions.get(id);
     if (question === undefined || question.source !== source || question.hasAnswer) return;
 

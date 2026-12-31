@@ -1,6 +1,6 @@
 // What the server offers in the phone: services, sites, apps for the App Store and the defaults.
 
-import type { Provider } from '@bnana-phone/contracts';
+import type { Provider } from '@bnana/contracts';
 import { onConsole } from '../lib/console';
 import { getData, onDataStart } from '../lib/data';
 import { CATALOGUE } from './catalogue';

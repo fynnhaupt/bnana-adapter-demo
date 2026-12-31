@@ -1,6 +1,6 @@
 // What a player can do in Bank. What the phone has checked before counts for nothing here.
 
-import type { ActionHandler, BankDomain } from '@bnana-phone/contracts';
+import type { ActionHandler, BankDomain } from '@bnana/contracts';
 import { getData, tell } from '../lib/data';
 import { answerOnce } from '../lib/once';
 import { book, findBill, getAccount, getActivity, removeBill } from './accounts';

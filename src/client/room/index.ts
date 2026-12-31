@@ -75,9 +75,9 @@ function findRoom(this: void, heading: number): Point | undefined {
 }
 
 export function startRoom(this: void): void {
-  RegisterNetEvent('bnana-phone-adapter-demo:findRoom');
-  AddEventHandler('bnana-phone-adapter-demo:findRoom', (id, heading) => {
+  RegisterNetEvent('bnana-adapter-demo:findRoom');
+  AddEventHandler('bnana-adapter-demo:findRoom', (id, heading) => {
     const spot = findRoom(heading);
-    TriggerServerEvent('bnana-phone-adapter-demo:roomFound', id, spot?.x, spot?.y, spot?.z);
+    TriggerServerEvent('bnana-adapter-demo:roomFound', id, spot?.x, spot?.y, spot?.z);
   });
 }

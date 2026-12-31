@@ -1,4 +1,4 @@
-import type { Service } from '@bnana-phone/contracts';
+import type { Service } from '@bnana/contracts';
 import { tellAll } from '../lib/data';
 
 const services: Service[] = [

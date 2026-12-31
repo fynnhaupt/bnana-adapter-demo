@@ -5,7 +5,7 @@ interface AmericasmServerEvents extends AmericasmDefineEvents<{
    * From a client: where there is free room for a vehicle, or nothing if there is none. Handled in
    * `src/server/vehicles/room.ts`.
    */
-  'bnana-phone-adapter-demo:roomFound': (
+  'bnana-adapter-demo:roomFound': (
     this: void,
     id: number,
     x?: number,

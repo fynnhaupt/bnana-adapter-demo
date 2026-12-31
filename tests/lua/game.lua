@@ -1,4 +1,4 @@
--- Stands in for the server of AmericasM in one Lua VM, and for `bnana-phone-data`. `game.ts` starts it and
+-- Stands in for the server of AmericasM in one Lua VM, and for `bnana-data`. `game.ts` starts it and
 -- tells it when time passes.
 --
 -- It has only the functions that the script uses. One that is missing here fails the test with its name,
@@ -6,7 +6,7 @@
 
 fake = {}
 
-local DATA = 'bnana-phone-data'
+local DATA = 'bnana-data'
 local START = 1700000000 -- s
 
 local now = 0 -- ms
@@ -17,7 +17,7 @@ local players = {}
 local vehicles = {}
 local lastNetId = 100
 
--- What `bnana-phone-data` knows. It forgets who has registered when it restarts.
+-- What `bnana-data` knows. It forgets who has registered when it restarts.
 local isDataRunning = true
 local providers = {}
 local numbers = {}
@@ -115,7 +115,7 @@ end
 
 --- The client script has its own tests. Here its answer comes with the next tick.
 function TriggerClientEvent(name, id, question, heading)
-  if name ~= 'bnana-phone-adapter-demo:findRoom' then
+  if name ~= 'bnana-adapter-demo:findRoom' then
     fail('No client knows the event ' .. name)
   end
   if settings.room == 'silent' then
@@ -124,7 +124,7 @@ function TriggerClientEvent(name, id, question, heading)
   CreateThread(function()
     local player = players[id]
     local distance = settings.room == 'far' and 500 or 5
-    local answer = 'bnana-phone-adapter-demo:roomFound'
+    local answer = 'bnana-adapter-demo:roomFound'
     if settings.room == 'none' or player == nil or player.x == nil then
       hearFrom(id, answer, question)
     else
@@ -335,7 +335,7 @@ function DeleteServerVehicle(netId)
 end
 
 --------------------------------------------------------------------------------
--- `bnana-phone-data`
+-- `bnana-data`
 
 -- What goes to another resource is copied. Functions can be called over there.
 local function copy(value)
@@ -528,7 +528,7 @@ function fake.identify(id)
   return copy(providers.identity.load(id))
 end
 
---- As core asks through `bnana-phone-data`: without an action it is `load`. In a thread, as it can wait.
+--- As core asks through `bnana-data`: without an action it is `load`. In a thread, as it can wait.
 function fake.request(key, id, domain, action, payload, requestId)
   local provider = providers[domain] or error('Nobody provides ' .. domain)
   local run = action == nil and provider.load or provider.actions[action]

@@ -1,6 +1,6 @@
 // Who has which vehicles, only in memory: they start anew with the resource. A framework saves them instead.
 
-import type { Vehicle } from '@bnana-phone/contracts';
+import type { Vehicle } from '@bnana/contracts';
 import { getNow, hoursAgo } from '../lib/values';
 import { getPlace } from '../world';
 
