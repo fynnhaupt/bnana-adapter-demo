@@ -36,7 +36,7 @@ A domain is one part of the data. An adapter can provide these:
 
 | Domain     | Contents                                                                          | Without it                                                                  |
 | ---------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `identity` | Which character plays, with its phone number and name                             | **Required.** The phone doesn't open, and the console says what is missing  |
+| `identity` | Which character plays, with its phone number, name and devices                    | **Required.** The phone doesn't open, and the console says what is missing  |
 | `config`   | Apps, App Store, services, sites, defaults                                        | All built-in apps with their defaults, no services, sites or App Store apps |
 | `world`    | City name, clock, forecast, places such as ATMs, next restart, battery and signal | The phone works, without the weather and the places of the city             |
 | `bank`     | Balance, bills, activity                                                          | The phone works, and Bank is hidden                                         |
@@ -48,7 +48,7 @@ So leave out what your server doesn't have. Everything else, such as contacts, m
 
 | Domain     | In the demo                                                                                                                                                                                                                                  | Its folder             |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `identity` | One character for each account, with the name of the player. The number comes from `bnana-data`                                                                                                                                              | `src/server/identity/` |
+| `identity` | One character for each account, with the name of the player and all devices. The number comes from `bnana-data`                                                                                                                              | `src/server/identity/` |
 | `config`   | Four services, four sites, three apps in the App Store (only their entries) and some defaults                                                                                                                                                | `src/server/config/`   |
 | `world`    | The clock and the weather of the server, with a forecast if the server has [a plan for its weather](#the-weather), and a few places. The next restart, if you [set its times](#the-next-restart), and a battery and a signal for each player | `src/server/world/`    |
 | `bank`     | Money, bills and activity for each character. Payments go to other characters, also to those who aren't on the server                                                                                                                        | `src/server/bank/`     |
@@ -85,6 +85,42 @@ They are only types: they let your editor and the build check your code, and not
 `identity` gives each character a `characterId`, and everything the phone saves hangs on it. If the id of a character changes, its phone is empty. If another character gets it, that one sees the messages of somebody else.
 
 Take an id that your framework keeps for good, such as the key of the character in its database. Never use `source`, which another player has tomorrow, or a name, a phone number or a slot that can change.
+
+### Which devices a character owns
+
+`identity` says with `devices` which devices a character owns. One that isn't in the list doesn't open, and without any, or without `devices`, nothing opens. The demo returns `['phone', 'tablet']`, so that everybody has all that the server runs. There is no tablet yet, and naming it does no harm.
+
+With a framework, return what the character really owns. If everybody should have a phone, keep the list as it is. This example is for one where the phone is an item, with an export `hasItem`, which has to be declared in `src/server/types/exports.d.ts` first:
+
+```ts
+import type { DeviceId, Identity } from '@bnana/contracts';
+
+function getDevices(this: void, source: number): DeviceId[] {
+  return exports['my-framework'].hasItem(source, 'phone') ? ['phone'] : [];
+}
+
+function load(this: void, source: number): Identity | undefined {
+  const characterId = getCharacterId(source);
+  if (characterId === undefined) return undefined;
+  return {
+    characterId,
+    number: getData().getNumber(characterId),
+    name: GetPlayerName(source) ?? 'Somebody',
+    devices: getDevices(source)
+  };
+}
+```
+
+The number belongs to the character and not to the phone, so return it either way.
+
+`identity` is only asked again when you say so. So call `playerChanged` each time the player gets or loses the item, after the framework has booked it:
+
+```ts
+// An event of your framework, which only server scripts can send.
+AddEventHandler('my-framework:itemChanged', (source, item) => {
+  if (item === 'phone') getData().playerChanged(source);
+});
+```
 
 ## Getting started
 
@@ -136,8 +172,9 @@ Go one domain at a time, and start the server in between. What you don't touch k
 1. **Make the resource yours**, as described in [Using this template](#using-this-template), and add your framework to `dependencies`.
 2. **`identity`** first, as all the rest belongs to its characters. In `src/server/identity/index.ts`:
    - `getCharacterId` returns the id of the character from your framework, as a string, and nothing while none is chosen.
-   - `load` adds the name and the number. If your framework has no phone numbers, keep `getNumber`. If it has, return them, and look them up in `findByNumber`, also for characters who aren't on the server. Compare only the digits.
-   - Call `getData().playerChanged(source)` whenever a player chooses or leaves a character.
+   - `load` adds the name, the number and the devices. If your framework has no phone numbers, keep `getNumber`. If it has, return them, and look them up in `findByNumber`, also for characters who aren't on the server. Compare only the digits.
+   - Return in `devices` what the character owns, as without any nothing opens: see [Which devices a character owns](#which-devices-a-character-owns).
+   - Call `getData().playerChanged(source)` whenever a player chooses or leaves a character, or gets or loses a device.
 3. **`bank`**: replace `accounts.ts`, and let your framework hold the money.
    - `actions.ts` checks the balance and books without a wait in between. With a database that has to be one transaction, also for both sides of a payment.
    - Save the `requestId` with the booking, in the same transaction, and answer a known one with the result of the first time. The phone sends it again if it got no answer, and nobody should pay twice. Keep it as long as the booking: `lib/once.ts` forgets it after ten minutes, and with each restart.
