@@ -1,7 +1,7 @@
 {
   "name": "bnana-adapter-demo",
   "description": "A demo adapter for Bnana, which brings a phone to AmericasM servers, and the template for your own.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "repository": {
     "type": "git",
