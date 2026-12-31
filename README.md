@@ -159,6 +159,7 @@ These files still belong to the demo. Change them for your adapter:
 | `package.json`                                              | `name`, the same as in `resource.toml`, `description` and `repository.url`; set `version` to `0.0.0` |
 | `.changeset/config.json`                                    | `repo` in the `changelog` entry, as `owner/repository`, so changelog links work                      |
 | `src/server/notice/index.ts` and `tests/lua/notice.test.ts` | The text that is printed at the start, which says that this is a demo                                |
+| `src/client/`, `src/server/` and `tests/lua/`               | The `bnana-adapter-demo` prefix of the events, in the scripts, in `types/` and in the tests          |
 | `src/server/*/` and `tests/lua/`                            | The features, one after the other: see [Connecting your framework](#connecting-your-framework)       |
 | `README.md` and `AGENTS.md`                                 | Describe your adapter instead of the demo                                                            |
 
