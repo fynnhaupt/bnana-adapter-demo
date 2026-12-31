@@ -1,7 +1,7 @@
 // Which character plays: here one for each account, and its number comes from `bnana-data`.
 //
-// With a framework, take the id, the name and, if it has them, the number of the character from there. If a
-// player can change the character, call `getData().playerChanged(source)` after each change.
+// With a framework, take the id, the name and, if it has them, the number of the character from there. Call
+// `getData().playerChanged(source)` whenever a player changes the character or gets or loses a device.
 
 import type { Identity, IdentityProvider } from '@bnana/contracts';
 import { getData, onDataStart } from '../lib/data';
@@ -20,6 +20,8 @@ function load(this: void, source: number): Identity | undefined {
     characterId,
     number: getData().getNumber(characterId),
     name: GetPlayerName(source) ?? 'Somebody'
+    // Without `devices` a character owns all that the server runs. A framework where the phone is an item
+    // says so here: `['phone']` with it, and `[]` without, so that nothing opens. The README has an example.
   };
 }
 
