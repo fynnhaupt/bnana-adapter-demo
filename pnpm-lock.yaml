@@ -189,8 +189,8 @@ importers:
         specifier: ^1.0.3
         version: 1.0.3(@typescript-to-lua/language-extensions@1.19.0)
       '@bnana/contracts':
-        specifier: github:fynnhaupt/bnana-sdk#71a57e148b135de6688e43b5d8b0050b46ad7dec&path:/packages/contracts
-        version: https://codeload.github.com/fynnhaupt/bnana-sdk/tar.gz/71a57e148b135de6688e43b5d8b0050b46ad7dec#path:/packages/contracts
+        specifier: ^0.1.0-rc.4
+        version: 0.1.0-rc.4
       '@changesets/changelog-github':
         specifier: ^2.0.1
         version: 2.0.1
@@ -244,9 +244,8 @@ packages:
     peerDependencies:
       '@typescript-to-lua/language-extensions': ^1.19.0
 
-  '@bnana/contracts@https://codeload.github.com/fynnhaupt/bnana-sdk/tar.gz/71a57e148b135de6688e43b5d8b0050b46ad7dec#path:/packages/contracts':
-    resolution: {gitHosted: true, integrity: sha512-uGekWN8sMNB1Z484PGgKJ2iAzcXoCv4nH/gVx3GqvTg/aOzCH1o3dW7rc2TH9nyEJtgLt2BYqX4RO47EzTP2UQ==, path: /packages/contracts, tarball: https://codeload.github.com/fynnhaupt/bnana-sdk/tar.gz/71a57e148b135de6688e43b5d8b0050b46ad7dec}
-    version: 0.1.0-rc.3
+  '@bnana/contracts@0.1.0-rc.4':
+    resolution: {integrity: sha512-dRMdh0DqqHu+W/u/dberzOOJrC9euqcwVs2X/T/oTbhli5QV5JczNI0cUWMcD2baeeDy/s5Hpcc1XyaxCQWhfg==}
 
   '@cacheable/memory@2.2.0':
     resolution: {integrity: sha512-CTLKqLItRCEixEAewD3/j9DB3/o96gpTPD4eJ1v+DGOlxZRZncRQkGYqqnAGCscYd6RNeXfGeiuCphsPtqyIfQ==}
@@ -1350,7 +1349,7 @@ snapshots:
     dependencies:
       '@typescript-to-lua/language-extensions': 1.19.0
 
-  '@bnana/contracts@https://codeload.github.com/fynnhaupt/bnana-sdk/tar.gz/71a57e148b135de6688e43b5d8b0050b46ad7dec#path:/packages/contracts': {}
+  '@bnana/contracts@0.1.0-rc.4': {}
 
   '@cacheable/memory@2.2.0':
     dependencies:
