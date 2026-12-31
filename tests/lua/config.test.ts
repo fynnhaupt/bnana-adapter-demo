@@ -26,6 +26,15 @@ test('leads only to places that the city has', async () => {
   expect(places).toEqual(expect.arrayContaining(used));
 });
 
+test('gives a new phone its color, which is not a setting of all devices', async () => {
+  const server = await startServer();
+  server.connect(1, 'Ada');
+  const { defaultSettings, defaultDeviceSettings } = server.load(1, 'config');
+
+  expect(defaultSettings).toEqual({ ringtone: 'Arcade' });
+  expect(defaultDeviceSettings).toEqual({ phone: { color: 'yellow' } });
+});
+
 test('tells every phone when a service goes on duty', async () => {
   const server = await startServer();
   server.connect(1, 'Ada');

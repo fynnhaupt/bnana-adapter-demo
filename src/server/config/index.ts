@@ -12,8 +12,9 @@ const config: Provider<'config'> = {
   load: () => ({
     // For example `['radio']`, if your server doesn't want that app.
     hiddenApps: [],
-    // Only what differs from the phone's own defaults.
-    defaultSettings: { ringtone: 'Arcade', phoneColor: 'yellow' },
+    // Only what differs from the defaults of core. The second is for what each device has of its own.
+    defaultSettings: { ringtone: 'Arcade' },
+    defaultDeviceSettings: { phone: { color: 'yellow' } },
     catalogue: CATALOGUE,
     services: getServices(),
     sites: getSites()
