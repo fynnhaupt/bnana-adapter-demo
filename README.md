@@ -1,33 +1,34 @@
-# Bnana Phone demo adapter
+# Bnana demo adapter
 
 ## What is this?
 
-The Bnana Phone is a phone for [AmericasM](https://github.com/Vonsek/AmericasM). It knows nothing about the characters, money or vehicles of a server. An **adapter** is the small server resource that tells it: it connects the phone to the framework of the server.
+Bnana brings a phone to [AmericasM](https://github.com/Vonsek/AmericasM) servers. It knows nothing about the characters, money or vehicles of a server. An **adapter** is the small server resource that tells it: it connects the phone to the framework of the server.
 
 This repository is two things:
 
 - **A demo adapter**, to try the phone without a framework. It is not for a server with players: its characters are not those of a framework, so whoever changes to a real adapter later starts with empty phones.
-- **A template** for the adapter of your own server, such as `bnana-phone-adapter-my-framework`.
+- **A template** for the adapter of your own server, such as `bnana-adapter-my-framework`.
 
-You write the server script in TypeScript, and [TypeScriptToLua](https://typescripttolua.github.io) compiles it to Lua. The types of AmericasM come from [`@americasm-sdk/tstl-types`](https://www.npmjs.com/package/@americasm-sdk/tstl-types), and those of the phone from `@bnana-phone/contracts` in the [Bnana Phone SDK](https://github.com/fynnhaupt/bnana-phone-sdk).
+You write the server script in TypeScript, and [TypeScriptToLua](https://typescripttolua.github.io) compiles it to Lua. The types of AmericasM come from [`@americasm-sdk/tstl-types`](https://www.npmjs.com/package/@americasm-sdk/tstl-types), and those of Bnana from `@bnana/contracts` in the [Bnana SDK](https://github.com/fynnhaupt/bnana-sdk).
 
-> **Status: built.** The adapter provides all five domains. It works with the release candidates `0.1.0-rc.0` of `bnana-phone-core` and `bnana-phone-data`, and the contract between them can still change. What has not been tried in the game yet is in [docs/not-working-yet.md](https://github.com/fynnhaupt/bnana-phone-core/blob/main/docs/not-working-yet.md) of core.
+> **Status: built.** The adapter provides all five domains. It needs `bnana-core`, `bnana-phone` and `bnana-data`, each in the first version with this name. The contract between them can still change. What has not been tried in the game yet is in [docs/not-working-yet.md](https://github.com/fynnhaupt/bnana-core/blob/main/docs/not-working-yet.md) of core.
 
 ## How an adapter fits in
 
 ```text
-bnana-phone-core ⇄ bnana-phone-data ⇄ adapter ⇄ framework of the server
+bnana-phone → bnana-core ⇄ bnana-data ⇄ adapter ⇄ framework of the server
 ```
 
-| Resource           | What it does                                                                   |
-| ------------------ | ------------------------------------------------------------------------------ |
-| `bnana-phone-core` | The phone itself: the model in the hand, the screen and the apps               |
-| `bnana-phone-data` | Saves what belongs to the phone, such as messages, and asks the adapter        |
-| The adapter        | Answers for what only the server knows: characters, bank, vehicles, city, apps |
+| Resource      | What it does                                                                   |
+| ------------- | ------------------------------------------------------------------------------ |
+| `bnana-core`  | The apps and all that they do. It opens nothing without a device               |
+| `bnana-phone` | The device: the model of the phone in the hand, which core puts the apps on    |
+| `bnana-data`  | Saves what belongs to the phone, such as messages, and asks the adapter        |
+| The adapter   | Answers for what only the server knows: characters, bank, vehicles, city, apps |
 
-An adapter only talks to `bnana-phone-data`, never to `bnana-phone-core`. It depends on `bnana-phone-data` and registers with it. As it is a resource of its own, an update of the phone changes nothing of yours.
+A server needs all four. An adapter only talks to `bnana-data`, never to `bnana-core` or `bnana-phone`. It depends on `bnana-data` and registers with it. As it is a resource of its own, an update of the phone changes nothing of yours.
 
-A server runs exactly one adapter. `bnana-phone-data` refuses a second one and prints the names of both.
+A server runs exactly one adapter. `bnana-data` refuses a second one and prints the names of both.
 
 ### Domains
 
@@ -41,13 +42,13 @@ A domain is one part of the data. An adapter can provide these:
 | `bank`     | Balance, bills, activity                                                          | The phone works, and Bank is hidden                                         |
 | `vehicles` | Vehicles, where they are, impound                                                 | The phone works, and Garage is hidden                                       |
 
-So leave out what your server doesn't have. Everything else, such as contacts, messages and notes, is saved by `bnana-phone-data`, and an adapter can't provide it.
+So leave out what your server doesn't have. Everything else, such as contacts, messages and notes, is saved by `bnana-data`, and an adapter can't provide it.
 
 ### What the demo has
 
 | Domain     | In the demo                                                                                                                                                                                                                                  | Its folder             |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `identity` | One character for each account, with the name of the player. The number comes from `bnana-phone-data`                                                                                                                                        | `src/server/identity/` |
+| `identity` | One character for each account, with the name of the player. The number comes from `bnana-data`                                                                                                                                              | `src/server/identity/` |
 | `config`   | Four services, four sites, three apps in the App Store (only their entries) and some defaults                                                                                                                                                | `src/server/config/`   |
 | `world`    | The clock and the weather of the server, with a forecast if the server has [a plan for its weather](#the-weather), and a few places. The next restart, if you [set its times](#the-next-restart), and a battery and a signal for each player | `src/server/world/`    |
 | `bank`     | Money, bills and activity for each character. Payments go to other characters, also to those who aren't on the server                                                                                                                        | `src/server/bank/`     |
@@ -68,14 +69,14 @@ The plan counts in hours of the game, and one takes two minutes. While the clock
 AmericasM doesn't tell scripts when the server restarts next. So write the times of day into `server.cfg`, in the time zone of the server:
 
 ```cfg
-set bnana_phone_restart_times "06:00,18:00"
+set bnana_restart_times "06:00,18:00"
 ```
 
 This only tells the phones. The restarts themselves are up to you, such as with the schedule in the panel of AmericasM. Without this line the phones know of no restart.
 
 ### The types
 
-`@bnana-phone/contracts` describes what goes back and forth between `bnana-phone-data` and an adapter: `IdentityProvider` for `identity`, and `Provider<'bank'>` and so on for the other domains. `src/server/types/exports.d.ts` tells the script which exports `bnana-phone-data` has for it.
+`@bnana/contracts` describes what goes back and forth between `bnana-data` and an adapter: `IdentityProvider` for `identity`, and `Provider<'bank'>` and so on for the other domains. `src/server/types/exports.d.ts` tells the script which exports `bnana-data` has for it.
 
 They are only types: they let your editor and the build check your code, and nothing of them is left in the script.
 
@@ -103,7 +104,16 @@ Requires [Node.js](https://nodejs.org) 26 and [pnpm](https://pnpm.io).
    pnpm build
    ```
 
-The finished resource is in `build/`. It needs AmericasM 6.5.0 or newer. Put it into the `resources` folder of your server, in a folder named like the resource. It only starts together with `bnana-phone-data`.
+The finished resource is in `build/`. It needs AmericasM 6.5.0 or newer. Put it into the `resources` folder of your server, in a folder named like the resource. It only starts together with `bnana-data`. For a phone in the game the server also needs `bnana-core` and `bnana-phone`:
+
+```cfg
+ensure bnana-core
+ensure bnana-phone
+ensure bnana-data
+ensure bnana-adapter-demo
+```
+
+If you come from `bnana-phone-adapter-demo`, take its folder and its `ensure` line out, as a server runs only one adapter, and rename the convar `bnana_phone_restart_times` to `bnana_restart_times`.
 
 ### Trying things out
 
@@ -114,7 +124,7 @@ These commands stand for what a framework would do by itself. They only work in 
 | `demo_bill <player id> <amount> [text]`     | The player gets a bill                                                                                                                                                                                                   |
 | `demo_paycheck <player id> <amount>`        | The player gets money                                                                                                                                                                                                    |
 | `demo_duty <service> <on\|off>`             | `police`, `ambulance`, `mechanic` or `taxi` goes on or off duty                                                                                                                                                          |
-| `demo_mail <player id>`                     | The player gets a mail, through the export for any other resource. It fails until `bnana-phone-data` has mail                                                                                                            |
+| `demo_mail <player id>`                     | The player gets a mail, through the export for any other resource. It fails until `bnana-data` has mail                                                                                                                  |
 | `demo_park <player id>`                     | The vehicles of the player that are outside go back into the garage                                                                                                                                                      |
 | `demo_phone <player id> <battery> <signal>` | The phone shows this battery, 0 to 100, and this signal, 0 to 4. The battery goes on from there, and the signal stays until the resource restarts                                                                        |
 | `demo_weather [off]`                        | Plans the weather for all players: sunny at once, clouds after 2 minutes, a storm after 13, which the phones warn of 10 minutes before, rain after 17 and sun after 21. `off` ends the plan and keeps the weather of now |
@@ -137,7 +147,7 @@ Go one domain at a time, and start the server in between. What you don't touch k
 6. **`config`**: your services, sites and defaults. Call `setDuty` when somebody goes on or off duty.
 7. **Take out the rest**: the notice, the `demo_` commands and `src/server/mail/`. For a domain that your server doesn't have, delete its folder and its line in `main.ts`. The fees in `vehicles/bring.ts` and `vehicles/impound.ts` go through `bank`, and the garage in `owned.ts` from `world`.
 
-`src/server/lib/` is made to stay: `data.ts` registers again when `bnana-phone-data` restarts, and sends news to the phones. An adapter in Lua doesn't need it, as `bnana-phone-data` has a file for that, `kit/server.lua`.
+`src/server/lib/` is made to stay: `data.ts` registers again when `bnana-data` restarts, and sends news to the phones. An adapter in Lua doesn't need it, as `bnana-data` has a file for that, `kit/server.lua`.
 
 ## Using this template
 
@@ -154,7 +164,7 @@ These files still belong to the demo. Change them for your adapter:
 
 In `resource.toml`, add the resource of your framework to `dependencies`, so that it starts before your adapter. To have calls of its exports type-checked, declare them in `src/server/types/exports.d.ts`.
 
-Keep `/server:6.5.0` in `dependencies`, the version of AmericasM that the forecast needs, and `bnana-phone-data`. If your server runs a copy of `bnana-phone-data` under another name, use that name there, in `src/server/types/exports.d.ts` and in `src/server/lib/data.ts`. `resource.toml` also asks for `entity_spawn`, which is only for vehicles.
+Keep `/server:6.5.0` in `dependencies`, the version of AmericasM that the forecast needs, and `bnana-data`. If your server runs a copy of `bnana-data` under another name, use that name there, in `src/server/types/exports.d.ts` and in `src/server/lib/data.ts`. `resource.toml` also asks for `entity_spawn`, which is only for vehicles.
 
 Delete the `.md` files in `.changeset/`, except its `README.md`: they describe changes of the template under its name, and with an unknown name in them no release works. If the template came with a `CHANGELOG.md`, delete it, so your changelog starts with your first release. `LICENSE` is the one of the template: keep its notice if you pass your adapter on.
 
@@ -198,7 +208,7 @@ Run these from the root:
 
 `pnpm dev` restarts the resource through the admin API of the server, so this folder has to be in the `resources` folder of the server. It finds the CLI and `admin_token.txt` there. Set `AMERICASM_ADMIN_URL` if the API is not at `http://127.0.0.1:30123`, and `AMERICASM_ADMIN_TOKEN` to use another token. To only rebuild, run `pnpm dev:server`.
 
-The tests run the compiled script in Lua 5.4. `tests/lua/game.lua` stands in for the game and for `bnana-phone-data`, and has only the functions the script uses: when you use another one, the test fails with its name, so add it there.
+The tests run the compiled script in Lua 5.4. `tests/lua/game.lua` stands in for the game and for `bnana-data`, and has only the functions the script uses: when you use another one, the test fails with its name, so add it there.
 
 A pre-commit hook runs ESLint and Prettier on staged files.
 
