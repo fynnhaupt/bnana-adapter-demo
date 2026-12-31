@@ -4,7 +4,7 @@ import { startServer } from './game.ts';
 // The times are those of the server, wherever it is. This one also sets its clocks forward in March.
 process.env.TZ = 'America/New_York';
 
-const CONVAR = 'bnana_phone_restart_times';
+const CONVAR = 'bnana_restart_times';
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 

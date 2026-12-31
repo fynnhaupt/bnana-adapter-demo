@@ -3,7 +3,7 @@
 // The demo keeps the answers in memory. A real adapter saves the `requestId` in the same transaction as the
 // booking, so that it holds for good.
 
-import type { PhonePlayer } from '@bnana-phone/contracts';
+import type { Player } from '@bnana/contracts';
 import { getNow } from './values';
 
 /** Far longer than the phone waits for an answer and tries again. */
@@ -24,7 +24,7 @@ function forgetOld(this: void): void {
 /** Runs an action once. The same request gets the answer of the first time, unless that one failed. */
 export function answerOnce<Answer extends { ok: boolean }>(
   this: void,
-  player: PhonePlayer,
+  player: Player,
   action: string,
   requestId: string,
   run: (this: void) => Answer

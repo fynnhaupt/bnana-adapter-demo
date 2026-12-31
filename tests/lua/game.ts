@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import type { ActionHandler, AdapterDomain, Domains, Identity } from '@bnana-phone/contracts';
+import type { ActionHandler, AdapterDomain, Domains, Identity } from '@bnana/contracts';
 import { onTestFinished } from 'vitest';
 import { LuaFactory } from 'wasmoon';
 import { SERVER_BUNDLE } from './build.ts';
@@ -81,7 +81,7 @@ type Handler<
   Key extends keyof Domains[Name]['actions']
 > = ActionHandler<Domains[Name]['actions'][Key]>;
 
-const DATA = 'bnana-phone-data';
+const DATA = 'bnana-data';
 const TICK = 40; // ms, as the server has 25 a second
 
 const root = resolve(import.meta.dirname, '../..');

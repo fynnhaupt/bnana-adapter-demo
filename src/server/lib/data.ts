@@ -1,9 +1,9 @@
-// The way to `bnana-phone-data`, the only resource an adapter talks to. If your server runs a copy of it
+// The way to `bnana-data`, the only resource an adapter talks to. If your server runs a copy of it
 // under another name, change the name here, in `types/exports.d.ts` and in `resource.toml`.
 
-import type { AdapterDomain, AdapterExports, Domains, PhonePlayer } from '@bnana-phone/contracts';
+import type { AdapterDomain, AdapterExports, Domains, Player } from '@bnana/contracts';
 
-const DATA = 'bnana-phone-data';
+const DATA = 'bnana-data';
 
 export function getData(this: void): AdapterExports {
   return exports[DATA];
@@ -28,8 +28,8 @@ function tryWithData(this: void, run: (this: void) => void): void {
 }
 
 /** The player of a character, if they are on the server. */
-export function findPlayer(this: void, characterId: string): PhonePlayer | undefined {
-  let player: PhonePlayer | undefined;
+export function findPlayer(this: void, characterId: string): Player | undefined {
+  let player: Player | undefined;
   tryWithData(() => {
     player = getData().findPlayer(characterId);
   });

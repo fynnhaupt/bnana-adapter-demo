@@ -1,7 +1,7 @@
 // The battery and the signal of each phone. Both are only for show, and only in memory. The battery goes
 // down slowly and is charged in a running vehicle. The signal is good near the places of the city.
 
-import type { DeviceState, PhonePlayer } from '@bnana-phone/contracts';
+import type { DeviceState, Player } from '@bnana/contracts';
 import { getCharacterId } from '../identity';
 import { onConsole, toCount, toWhole } from '../lib/console';
 import { tell } from '../lib/data';
@@ -76,7 +76,7 @@ function looksSame(this: void, a: DeviceState, b: DeviceState): boolean {
 }
 
 /** For the snapshot of a player. */
-export function loadDevice(this: void, { source, characterId }: PhonePlayer): DeviceState {
+export function loadDevice(this: void, { source, characterId }: Player): DeviceState {
   const device = getDevice(characterId);
   device.shown = read(source, device);
   return device.shown;

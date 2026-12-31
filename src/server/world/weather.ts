@@ -1,4 +1,4 @@
-import type { WeatherStep } from '@bnana-phone/contracts';
+import type { WeatherStep } from '@bnana/contracts';
 import { getNow } from '../lib/values';
 import { getClock } from './clock';
 

@@ -1,6 +1,6 @@
 // The accounts, only in memory: they start anew with the resource. A framework saves them instead.
 
-import type { BankActivity, Bill } from '@bnana-phone/contracts';
+import type { BankActivity, Bill } from '@bnana/contracts';
 import { createId, getNow, hoursAgo } from '../lib/values';
 
 interface Account {

@@ -1,6 +1,6 @@
 // Gets a vehicle out of the impound lot: takes the fee and puts it into the garage, or does neither.
 
-import type { ActionHandler, VehiclesDomain } from '@bnana-phone/contracts';
+import type { ActionHandler, VehiclesDomain } from '@bnana/contracts';
 import { pay } from '../bank';
 import { answerOnce } from '../lib/once';
 import { getNow } from '../lib/values';

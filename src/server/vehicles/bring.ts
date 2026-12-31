@@ -1,6 +1,6 @@
 // "Bring it here": takes the fee and puts the vehicle next to the player, or does neither.
 
-import type { ActionHandler, VehiclesDomain } from '@bnana-phone/contracts';
+import type { ActionHandler, VehiclesDomain } from '@bnana/contracts';
 import { canPay, pay } from '../bank';
 import { answerOnce } from '../lib/once';
 import { getNow } from '../lib/values';

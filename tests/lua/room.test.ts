@@ -21,7 +21,7 @@ const GAME = `
     return isOccupied(center.x, center.y, center.z, vehicles)
   end
   function ask()
-    handlers['bnana-phone-adapter-demo:findRoom'](7, 0.0)
+    handlers['bnana-adapter-demo:findRoom'](7, 0.0)
     return answer
   end
 `;
@@ -47,7 +47,7 @@ async function findRoom(world: { occupied?: string; ground?: string }) {
 
 test('takes the place in front of the player if it is free', async () => {
   expect(await findRoom({})).toMatchObject({
-    name: 'bnana-phone-adapter-demo:roomFound',
+    name: 'bnana-adapter-demo:roomFound',
     id: 7,
     x: 100,
     y: 205,

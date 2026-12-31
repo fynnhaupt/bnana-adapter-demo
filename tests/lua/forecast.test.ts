@@ -1,4 +1,4 @@
-import type { WeatherStep } from '@bnana-phone/contracts';
+import type { WeatherStep } from '@bnana/contracts';
 import { expect, test } from 'vitest';
 import { startServer } from './game.ts';
 

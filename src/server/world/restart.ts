@@ -1,8 +1,8 @@
 // When the city restarts next. AmericasM doesn't tell scripts, so the server owner writes the times of day
-// into a convar, such as `set bnana_phone_restart_times "06:00,18:00"`, in the time zone of the server. It
+// into a convar, such as `set bnana_restart_times "06:00,18:00"`, in the time zone of the server. It
 // is only for the phones: nothing restarts because of it.
 
-const CONVAR = 'bnana_phone_restart_times';
+const CONVAR = 'bnana_restart_times';
 
 interface TimeOfDay {
   hour: number;

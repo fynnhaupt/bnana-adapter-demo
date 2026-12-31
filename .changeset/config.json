@@ -6,7 +6,7 @@
   "changelog": [
     "@changesets/changelog-github",
     {
-      "repo": "fynnhaupt/bnana-phone-adapter-demo"
+      "repo": "fynnhaupt/bnana-adapter-demo"
     }
   ],
   "commit": false,
