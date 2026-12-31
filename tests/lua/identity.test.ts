@@ -9,9 +9,19 @@ test('gives each account one character with a number', async () => {
   expect(server.identify(1)).toEqual({
     characterId: 'demo:cta:ada',
     number: '555-1000',
-    name: 'Ada'
+    name: 'Ada',
+    devices: ['phone', 'tablet']
   });
   expect(server.identify(2)).toMatchObject({ characterId: 'demo:cta:ben', number: '555-1001' });
+});
+
+test('gives every character all devices, as one without any can open nothing', async () => {
+  const server = await startServer();
+  server.connect(1, 'Ada');
+  server.connect(2, 'Ben');
+
+  expect(server.identify(1)?.devices).toEqual(['phone', 'tablet']);
+  expect(server.identify(2)?.devices).toEqual(['phone', 'tablet']);
 });
 
 test('knows an account again when it comes back as another player', async () => {

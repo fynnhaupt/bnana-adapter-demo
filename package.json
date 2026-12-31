@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@americasm-sdk/tstl-types": "^1.0.3",
-    "@bnana/contracts": "github:fynnhaupt/bnana-sdk#b9fae461012cbd723cc6892b1549252702be433b&path:/packages/contracts",
+    "@bnana/contracts": "github:fynnhaupt/bnana-sdk#71a57e148b135de6688e43b5d8b0050b46ad7dec&path:/packages/contracts",
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.2.0",
     "@eslint/js": "^10.0.1",
